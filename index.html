@@ -185,7 +185,7 @@
                 <div class="flex justify-between items-center mb-3">
                     <div>
                         <h3 class="text-lg font-bold text-gray-700">📦 進貨廠商銷貨品項與成本對帳彙總</h3>
-                        <p class="text-xs text-gray-500">自動彙總選定區間內所有售出品項總量，用於核對廠商送貨單與預估應付貨款。(此表依「實際出貨日」計算)</p>
+                        <p class="text-xs text-gray-500">依「實際出貨日」對應當時的區間進價自動彙總。若同區間內商品有調價，系統會自動依不同進價分列顯示。</p>
                     </div>
                     <div class="flex items-center gap-3">
                         <div class="bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-lg text-right">
@@ -206,14 +206,14 @@
                                 <th class="p-2.5 border">品名規格</th>
                                 <th class="p-2.5 border text-center w-28">區間銷貨總量</th>
                                 <th class="p-2.5 border text-center w-20">單位</th>
-                                <th class="p-2.5 border text-right w-32">未稅進價單價</th>
+                                <th class="p-2.5 border text-right w-32">當時未稅進價</th>
                                 <th class="p-2.5 border text-right w-36">預估採購總額 (未稅)</th>
                             </tr>
                         </thead>
                         <tbody id="vendorSummaryTableBody"></tbody>
                         <tfoot class="bg-amber-50 font-bold text-amber-900 border-t-2 border-amber-300">
                             <tr>
-                                <td colspan="2" class="p-2.5 text-center">合計總銷貨品項數：<span id="vendorItemKindCount">0</span> 種</td>
+                                <td colspan="2" class="p-2.5 text-center">合計總銷貨項目筆數：<span id="vendorItemKindCount">0</span> 筆</td>
                                 <td id="vendorTotalQty" class="p-2.5 text-center text-blue-700">0</td>
                                 <td class="p-2.5 text-center">-</td>
                                 <td class="p-2.5 text-right">-</td>
@@ -394,7 +394,6 @@
                     </select>
                 </div>
                 
-                <!-- 🌟 狀態篩選器 -->
                 <div class="flex items-center space-x-2">
                     <label class="text-xs font-bold text-gray-600">交發票狀態</label>
                     <select id="orderFilterPrinted" class="border rounded p-1.5 text-sm bg-white" onchange="renderOrderList()">
@@ -425,8 +424,9 @@
                 <h3 class="font-bold text-blue-900 text-lg">📥 上傳你的電子發票明細檔案</h3>
                 <p class="text-xs text-blue-700 leading-relaxed">
                     💡 系統自動計算：<br>
-                    • 發票日在 **1~25 號** ➔ 自動排入 **「次月 20 號」** 資金收入<br>
-                    • 發票日在 **26 號以後** ➔ 自動排入 **「大後月 20 號」** 資金收入
+- 發票日在 **1~25 號** ➔ 自動排入 **「次月 20 號」** 資金收入<br>
+- 發票日在 **26 號以後** ➔ 自動排入 **「大後月 20 號」** 資金收入<br>
+- 轉入時自動依**發票出貨日**套用對應區間的未稅進價成本
                 </p>
                 <input type="file" id="excelFile" accept=".xlsx, .xls, .csv" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700">
                 <button onclick="importInvoiceExcel()" class="bg-emerald-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-emerald-700 shadow-md w-full">🚀 開始解析並轉入帳務與資金鏈</button>
@@ -467,7 +467,7 @@
 
         <!-- ================= 6. 商品成本 ================= -->
         <div id="tab-product" class="bg-white p-6 rounded-xl shadow-md border hidden space-y-6">
-            <h2 class="text-xl font-bold border-b pb-2 text-gray-700">商品成本與分類維護</h2>
+            <h2 class="text-xl font-bold border-b pb-2 text-gray-700">商品成本與分類維護 (支援歷史區間調價)</h2>
             <div class="bg-blue-50 p-4 rounded-lg border">
                 <h3 class="font-bold text-blue-900 mb-2 text-sm">🏷️ 管理商品分類</h3>
                 <div class="flex gap-2 mb-3">
@@ -478,25 +478,51 @@
             </div>
 
             <div class="bg-gray-50 p-4 rounded-lg border">
-                <h3 id="productFormTitle" class="font-bold text-gray-700 mb-3">新增 / 編輯商品成本</h3>
-                <div class="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
-                    <select id="pCategory" class="border rounded p-2 text-sm bg-white"></select>
-                    <input type="text" id="pCode" placeholder="產品編號" class="border rounded p-2 text-sm font-bold text-blue-900">
-                    <input type="text" id="pName" placeholder="商品名稱" class="border rounded p-2 text-sm">
-                    <input type="number" id="pCost" placeholder="未稅進價成本" step="any" class="border rounded p-2 text-sm">
-                    <select id="pUnit" class="border rounded p-2 text-sm bg-white">
-                        <option value="只">只</option><option value="件">件</option><option value="袋">袋</option><option value="盒">盒</option><option value="包">包</option><option value="箱">箱</option><option value="個">個</option>
-                    </select>
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-3 gap-2">
+                    <h3 id="productFormTitle" class="font-bold text-gray-700">新增 / 調價商品成本</h3>
+                    <span class="text-xs text-amber-800 bg-amber-100 px-2.5 py-1 rounded border border-amber-300 font-medium">💡 原物料漲跌時，請填寫「新進價」與「生效日期」，不會覆蓋過去已結算的歷史發票！</span>
                 </div>
-                <button onclick="saveProduct()" id="productSubmitBtn" class="bg-emerald-600 text-white px-5 py-2 rounded text-sm font-bold hover:bg-emerald-700">儲存商品</button>
+                <div class="grid grid-cols-1 md:grid-cols-6 gap-3 mb-3">
+                    <div>
+                        <label class="text-[11px] font-bold text-gray-500 block mb-1">商品分類</label>
+                        <select id="pCategory" class="w-full border rounded p-2 text-sm bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-gray-500 block mb-1">產品編號</label>
+                        <input type="text" id="pCode" placeholder="產品編號" class="w-full border rounded p-2 text-sm font-bold text-blue-900">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-gray-500 block mb-1">商品名稱</label>
+                        <input type="text" id="pName" placeholder="商品名稱" class="w-full border rounded p-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-gray-500 block mb-1">未稅進價成本</label>
+                        <input type="number" id="pCost" placeholder="輸入未稅進價" step="any" class="w-full border rounded p-2 text-sm font-bold text-emerald-700">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-blue-700 block mb-1">📅 進價生效日期 (起)</label>
+                        <input type="date" id="pEffectiveDate" class="w-full border border-blue-300 rounded p-2 text-sm bg-blue-50 font-bold text-blue-900">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-bold text-gray-500 block mb-1">計價單位</label>
+                        <select id="pUnit" class="w-full border rounded p-2 text-sm bg-white">
+                            <option value="只">只</option><option value="件">件</option><option value="袋">袋</option><option value="盒">盒</option><option value="包">包</option><option value="箱">箱</option><option value="個">個</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="saveProduct()" id="productSubmitBtn" class="bg-emerald-600 text-white px-5 py-2 rounded text-sm font-bold hover:bg-emerald-700 shadow">💾 儲存商品與區間進價</button>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
                         <tr class="bg-gray-100 text-gray-700">
-                            <th class="p-2.5 border">分類</th><th class="p-2.5 border">產品編號</th><th class="p-2.5 border">商品名稱</th>
-                            <th class="p-2.5 border">單位</th><th class="p-2.5 border">未稅進價成本</th>
+                            <th class="p-2.5 border">分類</th>
+                            <th class="p-2.5 border">產品編號</th>
+                            <th class="p-2.5 border">商品名稱</th>
+                            <th class="p-2.5 border">單位</th>
+                            <th class="p-2.5 border">目前最新未稅進價</th>
+                            <th class="p-2.5 border">最近生效日</th>
                             <th class="p-2.5 border text-center">操作</th>
                         </tr>
                     </thead>
@@ -511,6 +537,33 @@
     
     <!-- 🖨️ 隱藏列印區：全域對帳單 -->
     <div id="globalStatementPrint" class="hidden"></div>
+
+    <!-- 📜 商品歷史價格區間 Modal -->
+    <div id="costHistoryModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50 p-4 no-print">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 relative">
+            <button onclick="closeCostHistoryModal()" class="absolute top-4 right-4 text-gray-400 text-xl font-bold">✕</button>
+            <h2 class="text-lg font-bold mb-1 text-gray-800">📜 歷史進價區間紀錄</h2>
+            <p id="historyProdName" class="text-sm font-bold text-blue-700 mb-3 border-b pb-2"></p>
+            <p class="text-xs text-gray-500 mb-3">系統會自動依照發票的「實際出貨日」，套用小於或等於該出貨日的最近一筆生效進價。</p>
+            
+            <div class="overflow-x-auto max-h-64 overflow-y-auto border rounded mb-4">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-700 text-xs">
+                            <th class="p-2 border-b">生效起始日</th>
+                            <th class="p-2 border-b text-right">未稅進價成本</th>
+                            <th class="p-2 border-b text-center w-20">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="costHistoryTableBody"></tbody>
+                </table>
+            </div>
+            
+            <div class="flex justify-end">
+                <button onclick="closeCostHistoryModal()" class="bg-gray-200 text-gray-800 px-5 py-2 rounded-lg text-sm font-bold hover:bg-gray-300">關閉</button>
+            </div>
+        </div>
+    </div>
 
     <!-- 報表 Modals... -->
     <div id="tax401Modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50 p-4 no-print">
@@ -580,7 +633,7 @@
                 <div><label class="text-xs font-bold text-gray-600">店家名稱</label><select id="editInvStore" class="w-full border rounded p-2 text-sm font-bold text-blue-800 bg-white"></select></div>
                 <div><label class="text-xs font-bold text-gray-600">發票號碼</label><input type="text" id="editInvNumber" class="w-full border rounded p-2 text-sm text-gray-600"></div>
                 <div><label class="text-xs font-bold text-gray-600">發票日期 (影響 401 稅務)</label><input type="date" id="editInvSaleDate" class="w-full border rounded p-2 text-sm text-gray-600"></div>
-                <div><label class="text-xs font-bold text-gray-600">出貨日期 (影響廠商對帳)</label><input type="date" id="editInvDeliveryDate" class="w-full border rounded p-2 text-sm text-amber-700 bg-amber-50"></div>
+                <div><label class="text-xs font-bold text-gray-600">出貨日期 (影響區間進價與廠商對帳)</label><input type="date" id="editInvDeliveryDate" class="w-full border rounded p-2 text-sm text-amber-700 bg-amber-50"></div>
             </div>
 
             <h3 class="text-sm font-bold text-blue-900 mb-2 mt-6">📦 銷售商品明細 (請修改數量或未稅單價)</h3>
@@ -599,7 +652,7 @@
             </div>
 
             <div class="flex justify-between items-center border-t pt-4 mt-6">
-                <p class="text-xs text-gray-500">💡 變更數量或單價後，小計會即時更新。儲存後系統將自動重新計算：總稅額、含稅總額及訂單毛利。</p>
+                <p class="text-xs text-gray-500">💡 變更數量、單價或出貨日期後，系統會自動抓取該出貨日對應的區間進價並重算毛利。</p>
                 <div class="flex space-x-3">
                     <button onclick="closeEditInvoiceModal()" class="bg-gray-200 text-gray-700 px-5 py-2 rounded-lg font-bold hover:bg-gray-300">取消</button>
                     <button onclick="saveInvoiceEdit()" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold shadow hover:bg-blue-700">💾 儲存修改</button>
@@ -612,15 +665,15 @@
     <div id="recalcProfitModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50 p-4 no-print">
         <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 relative">
             <button onclick="closeRecalcModal()" class="absolute top-4 right-4 text-gray-400 font-bold">✕</button>
-            <h2 class="text-xl font-bold mb-3 border-b pb-2 text-red-600">⚠️ 區間校正歷史毛利</h2>
-            <p class="text-xs text-gray-500 mb-4">原物料成本會隨時間波動。請指定您要套用「目前最新進價成本」的發票區間。<br>未在區間內的發票將維持結算當時的毛利，不受影響。</p>
+            <h2 class="text-xl font-bold mb-3 border-b pb-2 text-red-600">🔄 區間校正歷史毛利</h2>
+            <p class="text-xs text-gray-500 mb-4">系統將針對您指定的發票區間，依據每張發票各自的「實際出貨日」，重新比對商品歷史區間進價並更新毛利。</p>
             <div class="space-y-3 mb-6">
                 <div><label class="block text-xs font-bold mb-1">起始日期</label><input type="date" id="recalcStart" class="w-full border rounded p-2 text-sm"></div>
                 <div><label class="block text-xs font-bold mb-1">結束日期</label><input type="date" id="recalcEnd" class="w-full border rounded p-2 text-sm"></div>
             </div>
             <div class="flex justify-end space-x-2">
                 <button onclick="closeRecalcModal()" class="bg-gray-300 px-4 py-2 rounded font-bold">取消</button>
-                <button onclick="confirmRecalculateProfits()" class="bg-red-600 text-white px-5 py-2 rounded font-bold shadow hover:bg-red-700">執行校正</button>
+                <button onclick="confirmRecalculateProfits()" class="bg-red-600 text-white px-5 py-2 rounded font-bold shadow hover:bg-red-700">執行區間校正</button>
             </div>
         </div>
     </div>
@@ -636,6 +689,7 @@
         let lineChartInstance = null;
         let barChartInstance = null;
         let currentStatementStore = '';
+        let currentHistoryProduct = '';
 
         let singleItems = JSON.parse(localStorage.getItem('cf_single_v11')) || [];
         let recurringItems = JSON.parse(localStorage.getItem('cf_recurring_v11')) || [];
@@ -645,7 +699,9 @@
 
         window.onload = function() {
             initDefaultData();
+            migrateProductCostHistory();
             document.getElementById('item-date').valueAsDate = new Date();
+            document.getElementById('pEffectiveDate').value = todayStrGlobal;
             document.getElementById('anchor-date').value = anchorDate;
             document.getElementById('anchor-bank').value = anchorBank;
             document.getElementById('anchor-cash').value = anchorCash;
@@ -659,8 +715,43 @@
 
         function initDefaultData() {
             if (!localStorage.getItem('pos_categories')) localStorage.setItem('pos_categories', JSON.stringify(['便當盒', '南北雜貨', '塑膠袋/包材', '手套/消耗品', '其他']));
-            if (!localStorage.getItem('pos_products')) localStorage.setItem('pos_products', JSON.stringify([{ category: '便當盒', code: 'LL009-3-1', name: 'APP一體小31高600入', cost: 0.85, unit: '只' }]));
+            if (!localStorage.getItem('pos_products')) localStorage.setItem('pos_products', JSON.stringify([{ category: '便當盒', code: 'LL009-3-1', name: 'APP一體小31高600入', cost: 0.85, unit: '只', costHistory: [{ effectiveDate: '2026-01-01', cost: 0.85 }] }]));
             if (!localStorage.getItem('pos_customers')) localStorage.setItem('pos_customers', JSON.stringify([{ name: '台灣卜蜂企業股份有限公司', code: '20000002', group: '台灣卜蜂企業股份有限公司', taxId: '36514783', phone: '04-22223333', address: '' }]));
+        }
+
+        // 🔄 向下相容：確保所有舊有商品資料都具備 costHistory 陣列
+        function migrateProductCostHistory() {
+            let products = JSON.parse(localStorage.getItem('pos_products')) || [];
+            let changed = false;
+            products.forEach(p => {
+                if (!p.costHistory || !Array.isArray(p.costHistory) || p.costHistory.length === 0) {
+                    p.costHistory = [{ effectiveDate: '2026-01-01', cost: parseFloat(p.cost) || 0 }];
+                    changed = true;
+                }
+            });
+            if (changed) localStorage.setItem('pos_products', JSON.stringify(products));
+        }
+
+        // 🎯 核心區間查詢函式：依據指定日期抓出當時生效的進價成本
+        function getProductCostAtDate(productName, targetDate) {
+            const products = JSON.parse(localStorage.getItem('pos_products')) || [];
+            const prod = products.find(p => p.name === productName);
+            if (!prod) return 0;
+
+            if (!prod.costHistory || prod.costHistory.length === 0) {
+                return parseFloat(prod.cost) || 0;
+            }
+
+            // 依照生效日由新到舊排序
+            const sorted = [...prod.costHistory].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
+            const checkDate = targetDate || todayStrGlobal;
+            
+            // 尋找「生效日 <= 單據日期」的第一筆紀錄
+            const matched = sorted.find(h => h.effectiveDate <= checkDate);
+            if (matched) return parseFloat(matched.cost) || 0;
+
+            // 若單據日期早於所有紀錄，則回傳最早那筆的成本
+            return parseFloat(sorted[sorted.length - 1].cost) || 0;
         }
 
         async function saveToCloud() {
@@ -669,7 +760,6 @@
             const originalText = btn.innerText;
             btn.innerText = "⏳ 同步中..."; btn.disabled = true;
 
-            // 乾淨俐落地把整個 localStorage 打包成 JSON 字串
             const backupData = {};
             for (let i = 0; i < localStorage.length; i++) {
                 let k = localStorage.key(i);
@@ -678,7 +768,6 @@
             const jsonString = JSON.stringify(backupData);
 
             try {
-                // 直接將這包字串 POST 給 Google
                 const response = await fetch(API_URL, { 
                     method: 'POST', 
                     body: jsonString, 
@@ -708,19 +797,17 @@
 
             try {
                 const noCacheUrl = API_URL + "?t=" + new Date().getTime();
-                // 抓取後端自動拼好的完整 JSON
                 const response = await fetch(noCacheUrl, { method: 'GET', redirect: 'follow' });
                 if (!response.ok) throw new Error(`HTTP 錯誤狀態碼: ${response.status}`);
                 
                 const data = await response.json();
 
-                // 粗暴且有效地還原所有資料
                 for (let k in data) {
                     if(k !== 'status' && k !== 'message') {
                         localStorage.setItem(k, data[k]);
                     }
                 }
-                
+                migrateProductCostHistory();
                 alert('☁️ 已成功從雲端載入資料！'); 
                 location.reload(); 
             } catch (error) { 
@@ -754,7 +841,10 @@
             document.getElementById(`btn-${tab}`).className = 'bg-blue-600 text-white px-4 py-2.5 rounded-lg font-semibold shadow';
             if (tab === 'cashflow') updateCashflowSystem();
             if (tab === 'report' || tab === 'orders') loadPOSReports();
-            if (tab === 'product') renderProductTable();
+            if (tab === 'product') {
+                document.getElementById('pEffectiveDate').value = todayStrGlobal;
+                renderProductTable();
+            }
         }
 
         function switchSubTab(mode) {
@@ -875,7 +965,8 @@
                         if (!invoicesMap[currentInvoiceNumber]) {
                             let buyerKey = Object.keys(row).find(k => k.replace(/\s+/g, '').includes('買方名稱') || k.replace(/\s+/g, '').includes('客戶名稱'));
                             let dateKey = Object.keys(row).find(k => k.replace(/\s+/g, '').includes('發票日期') || k.replace(/\s+/g, '').includes('日期'));
-                            invoicesMap[currentInvoiceNumber] = { invoiceNumber: currentInvoiceNumber, storeName: buyerKey ? String(row[buyerKey]).trim() : '未知客戶', saleDate: dateKey ? String(row[dateKey]).slice(0, 10).replace(/\//g, '-') : todayStrGlobal, deliveryDate: dateKey ? String(row[dateKey]).slice(0, 10).replace(/\//g, '-') : todayStrGlobal, items: [] };
+                            let parsedDate = dateKey ? String(row[dateKey]).slice(0, 10).replace(/\//g, '-') : todayStrGlobal;
+                            invoicesMap[currentInvoiceNumber] = { invoiceNumber: currentInvoiceNumber, storeName: buyerKey ? String(row[buyerKey]).trim() : '未知客戶', saleDate: parsedDate, deliveryDate: parsedDate, items: [] };
                         }
 
                         let nameKey = Object.keys(row).find(k => k.replace(/\s+/g, '').includes('品名'));
@@ -895,13 +986,22 @@
                         if (!customers.some(c => c.name === inv.storeName)) customers.push({ name: inv.storeName, code: '', group: inv.storeName, taxId: '', phone: '', address: '' });
 
                         let subTotalNoTax = 0, totalCost = 0, orderItems = [];
+                        let targetDate = inv.deliveryDate || inv.saleDate;
+
                         inv.items.forEach(it => {
                             let prod = products.find(p => p.name === it.name);
-                            if (!prod || !prod.cost || prod.cost === 0) { 
-                                if (!prod) { prod = { category: defaultCategory, code: '', name: it.name, cost: 0, unit: '只' }; products.push(prod); }
-                                if (!newProductsAdded.includes(it.name)) newProductsAdded.push(it.name); 
+                            if (!prod) {
+                                prod = { category: defaultCategory, code: '', name: it.name, cost: 0, unit: '只', costHistory: [{ effectiveDate: '2026-01-01', cost: 0 }] };
+                                products.push(prod);
+                                localStorage.setItem('pos_products', JSON.stringify(products));
                             }
-                            let cost = prod.cost || 0; let subCost = it.qty * cost;
+                            // 依據該筆單據的出貨日查詢對應區間成本
+                            let cost = getProductCostAtDate(it.name, targetDate);
+                            if (cost === 0 && !newProductsAdded.includes(it.name)) {
+                                newProductsAdded.push(it.name);
+                            }
+
+                            let subCost = it.qty * cost;
                             orderItems.push({ name: it.name, qty: it.qty, unit: prod.unit, price: it.subtotal / it.qty, cost, subtotal: it.subtotal, subCost });
                             subTotalNoTax += it.subtotal; totalCost += subCost;
                         });
@@ -918,9 +1018,17 @@
                     saveAndUpdateCashflow(); renderProductTable();
 
                     if (newProductsAdded.length > 0) {
-                        alert(`成功轉入 ${importCount} 張發票！\n\n⚠️ 發現 ${newProductsAdded.length} 項全新或「未填成本」的商品。\n請記得補填未稅進價成本與產品編號！`); switchTab('product');
+                        alert(`成功轉入 ${importCount} 張發票！\n\n⚠️ 發現 ${newProductsAdded.length} 項全新或「未填成本」的商品。\n請記得補填未稅進價成本與生效日期！`); switchTab('product');
                         let firstNew = products.find(p => p.name === newProductsAdded[0]);
-                        if (firstNew) { document.getElementById('pName').value = firstNew.name; document.getElementById('pCategory').value = firstNew.category; document.getElementById('pCode').value = ''; document.getElementById('pUnit').value = firstNew.unit || '只'; document.getElementById('pCost').value = ''; document.getElementById('pCost').focus(); }
+                        if (firstNew) { 
+                            document.getElementById('pName').value = firstNew.name; 
+                            document.getElementById('pCategory').value = firstNew.category; 
+                            document.getElementById('pCode').value = ''; 
+                            document.getElementById('pUnit').value = firstNew.unit || '只'; 
+                            document.getElementById('pCost').value = ''; 
+                            document.getElementById('pEffectiveDate').value = '2026-01-01';
+                            document.getElementById('pCost').focus(); 
+                        }
                     } else { alert(`成功轉入 ${importCount} 張發票！`); switchTab('report'); }
                 } catch (err) { alert('解析 Excel 失敗：' + err.message); }
             };
@@ -953,25 +1061,26 @@
             document.getElementById('recalcProfitModal').classList.add('hidden'); 
         }
 
+        // 🔄 升級版：依據發票各自出貨日，套用歷史區間成本進行校正
         function confirmRecalculateProfits() {
             const start = document.getElementById('recalcStart').value;
             const end = document.getElementById('recalcEnd').value;
             if (!start || !end) return alert('請選擇完整的起始與結束日期！');
 
-            if (!confirm(`確定要將【${start}】至【${end}】期間的所有發票單據，\n套用「目前最新」的商品成本來重新計算毛利嗎？`)) return;
+            if (!confirm(`確定要將【${start}】至【${end}】期間的所有發票單據，\n依據各自「出貨日」對應的歷史進價區間來重新計算毛利嗎？`)) return;
 
             let orders = JSON.parse(localStorage.getItem('pos_orders')) || []; 
-            let products = JSON.parse(localStorage.getItem('pos_products')) || []; 
             let updatedCount = 0;
 
             orders.forEach(order => {
                 if (order.saleDate >= start && order.saleDate <= end) {
+                    let targetDate = order.deliveryDate || order.saleDate;
                     let newTotalCost = 0;
                     let orderNeedsUpdate = false;
-                    if(order.items) {
+
+                    if (order.items) {
                         order.items.forEach(item => { 
-                            let prod = products.find(p => p.name === item.name); 
-                            let correctCost = prod ? (parseFloat(prod.cost) || 0) : (item.cost || 0); 
+                            let correctCost = getProductCostAtDate(item.name, targetDate);
                             if (item.cost !== correctCost) {
                                 item.cost = correctCost; 
                                 item.subCost = item.qty * correctCost; 
@@ -990,9 +1099,9 @@
             if (updatedCount > 0) { 
                 localStorage.setItem('pos_orders', JSON.stringify(orders)); 
                 loadPOSReports(); 
-                alert(`✅ 成功校正了 ${updatedCount} 筆發票單據的毛利！`); 
+                alert(`✅ 成功依據區間進價校正了 ${updatedCount} 筆發票單據的毛利！`); 
             } else {
-                alert(`該區間內沒有需要更新成本的單據，或成本並無變動。`);
+                alert(`該區間內的單據皆已符合當時的區間進價，無需變動。`);
             }
             closeRecalcModal();
         }
@@ -1072,11 +1181,25 @@
             if (newInvNum !== oldInvNum && orders.some(o => o.invoiceNumber === newInvNum)) return alert('修改失敗：系統中已存在相同的發票號碼！');
 
             order.storeName = newStore; order.invoiceNumber = newInvNum; order.saleDate = newSaleDate; order.deliveryDate = newDeliveryDate;
+            let targetDate = newDeliveryDate || newSaleDate;
             let rows = document.querySelectorAll('.edit-item-row'); let subTotalNoTax = 0; let totalCost = 0;
 
             rows.forEach(row => {
-                let idx = row.getAttribute('data-index'); let newQty = parseFloat(row.querySelector('.edit-item-qty').value) || 0; let newPrice = parseFloat(row.querySelector('.edit-item-price').value) || 0; let newSub = Math.round(newQty * newPrice);
-                let it = order.items[idx]; it.qty = newQty; it.price = newPrice; it.subtotal = newSub; it.subCost = newQty * (it.cost || 0); subTotalNoTax += newSub; totalCost += it.subCost;
+                let idx = row.getAttribute('data-index'); 
+                let newQty = parseFloat(row.querySelector('.edit-item-qty').value) || 0; 
+                let newPrice = parseFloat(row.querySelector('.edit-item-price').value) || 0; 
+                let newSub = Math.round(newQty * newPrice);
+                let it = order.items[idx]; 
+                
+                // 依據更新後的出貨日，重新抓對應區間進價
+                let periodCost = getProductCostAtDate(it.name, targetDate);
+                it.qty = newQty; 
+                it.price = newPrice; 
+                it.subtotal = newSub; 
+                it.cost = periodCost;
+                it.subCost = newQty * periodCost; 
+                subTotalNoTax += newSub; 
+                totalCost += it.subCost;
             });
 
             order.subTotalNoTax = subTotalNoTax; order.taxAmount = Math.round(subTotalNoTax * 0.05); order.totalAmount = subTotalNoTax + order.taxAmount; order.totalProfit = subTotalNoTax - totalCost;
@@ -1089,7 +1212,7 @@
             let customers = JSON.parse(localStorage.getItem('pos_customers')) || [];
             if (!customers.some(c => c.name === newStore)) { customers.push({ name: newStore, code: '', group: newStore, taxId: '', phone: '', address: '' }); localStorage.setItem('pos_customers', JSON.stringify(customers)); renderCustomerTable(); }
 
-            closeEditInvoiceModal(); loadPOSReports(); alert('✅ 儲存成功！');
+            closeEditInvoiceModal(); loadPOSReports(); alert('✅ 儲存成功！已依據出貨日重新核算區間成本與毛利。');
         }
 
         function printSelectedVouchers() {
@@ -1249,11 +1372,27 @@
                     let cust = customers.find(c => c.name === o.storeName); let gName = cust && cust.group ? cust.group : '獨立客戶';
                     if (!groupSummary[gName]) groupSummary[gName] = { count: 0, total: 0, stores: new Set() }; groupSummary[gName].count += 1; groupSummary[gName].total += o.totalAmount; groupSummary[gName].stores.add(o.storeName);
                 }
+
+                // 廠商對帳表：依「實際出貨日」抓取對應區間進價，若同區間有不同進價則自動分列顯示
                 if ((!startDate || dDate >= startDate) && (!endDate || dDate <= endDate)) {
                     if (o.items && Array.isArray(o.items)) {
                         o.items.forEach(it => {
-                            if (!itemSummaryMap[it.name]) { let prod = products.find(p => p.name === it.name); itemSummaryMap[it.name] = { name: it.name, category: prod ? prod.category : '未分類', unit: it.unit || (prod ? prod.unit : '只'), cost: (prod && prod.cost !== undefined) ? prod.cost : (it.cost || 0), totalQty: 0, totalCost: 0 }; }
-                            let currentCost = itemSummaryMap[it.name].cost; itemSummaryMap[it.name].totalQty += (it.qty || 0); itemSummaryMap[it.name].totalCost += ((it.qty || 0) * currentCost);
+                            let prod = products.find(p => p.name === it.name);
+                            let periodCost = getProductCostAtDate(it.name, dDate);
+                            let mapKey = `${it.name}__${periodCost}`; // 複合鍵值：品名 + 當時進價
+
+                            if (!itemSummaryMap[mapKey]) { 
+                                itemSummaryMap[mapKey] = { 
+                                    name: it.name, 
+                                    category: prod ? prod.category : '未分類', 
+                                    unit: it.unit || (prod ? prod.unit : '只'), 
+                                    cost: periodCost, 
+                                    totalQty: 0, 
+                                    totalCost: 0 
+                                }; 
+                            }
+                            itemSummaryMap[mapKey].totalQty += (it.qty || 0); 
+                            itemSummaryMap[mapKey].totalCost += ((it.qty || 0) * periodCost);
                         });
                     }
                 }
@@ -1273,11 +1412,12 @@
             let vendorTb = document.getElementById('vendorSummaryTableBody');
             if (vendorTb) {
                 vendorTb.innerHTML = ''; let totalVendorPayable = 0; let grandTotalQty = 0; let itemsArray = Object.values(itemSummaryMap);
-                itemsArray.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+                itemsArray.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name) || a.cost - b.cost);
                 if (itemsArray.length === 0) { vendorTb.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-gray-400">此區間內無銷售品項紀錄</td></tr>`; } 
                 else {
                     itemsArray.forEach(it => {
-                        totalVendorPayable += it.totalCost; grandTotalQty += it.totalQty; let costDisplay = it.cost === 0 ? `<span class="text-red-500 font-bold">$0 (未設進價)</span>` : `$${it.cost.toLocaleString()}`;
+                        totalVendorPayable += it.totalCost; grandTotalQty += it.totalQty; 
+                        let costDisplay = it.cost === 0 ? `<span class="text-red-500 font-bold">$0 (未設進價)</span>` : `$${it.cost.toLocaleString()}`;
                         vendorTb.innerHTML += `<tr class="border-b hover:bg-amber-50/50 text-xs"><td class="p-2.5"><span class="bg-gray-100 px-2 py-0.5 rounded text-gray-700 font-medium">${it.category}</span></td><td class="p-2.5 font-bold text-gray-800">${it.name}</td><td class="p-2.5 text-center font-extrabold text-blue-600 text-sm">${it.totalQty.toLocaleString()}</td><td class="p-2.5 text-center text-gray-500">${it.unit}</td><td class="p-2.5 text-right font-medium text-gray-700">${costDisplay}</td><td class="p-2.5 text-right font-bold text-amber-800">NT$ ${Math.round(it.totalCost).toLocaleString()}</td></tr>`;
                     });
                 }
@@ -1327,7 +1467,7 @@
             });
 
             sortedOrders.forEach(o => {
-                let itemsHtml = o.items.map(it => `<tr class="border-b text-xs"><td class="p-1 text-gray-700">${it.name}</td><td class="p-1 text-center">${it.qty} ${it.unit || ''}</td><td class="p-1 text-right">$${it.price ? it.price.toLocaleString() : 0}<br><span class="text-gray-400 text-[10px]">(進價:$${it.cost || 0})</span></td><td class="p-1 text-right font-medium">$${it.subtotal ? Math.round(it.subtotal).toLocaleString() : 0}<br><span class="text-gray-400 text-[10px]">(總成本:$${it.subCost || 0})</span></td></tr>`).join('');
+                let itemsHtml = o.items.map(it => `<tr class="border-b text-xs"><td class="p-1 text-gray-700">${it.name}</td><td class="p-1 text-center">${it.qty} ${it.unit || ''}</td><td class="p-1 text-right">$${it.price ? it.price.toLocaleString() : 0}<br><span class="text-gray-400 text-[10px]">(當時進價:$${it.cost || 0})</span></td><td class="p-1 text-right font-medium">$${it.subtotal ? Math.round(it.subtotal).toLocaleString() : 0}<br><span class="text-gray-400 text-[10px]">(總成本:$${Math.round(it.subCost || 0).toLocaleString()})</span></td></tr>`).join('');
                 let incomeDateDisplay = o.expectedIncomeDate || calculateIncomeDate(o.saleDate); let isDeliveryDiff = o.deliveryDate && o.deliveryDate !== o.saleDate;
                 
                 orderListDiv.innerHTML += `
@@ -1365,7 +1505,7 @@
                             </div>
                             <div class="overflow-x-auto mt-2">
                                 <table class="w-full text-left bg-white rounded border ${o.isCleared ? 'opacity-70' : ''}">
-                                    <thead><tr class="bg-gray-100 text-gray-600 text-xs"><th class="p-1.5">品名</th><th class="p-1.5 text-center w-16">數量</th><th class="p-1.5 text-right w-20">單價</th><th class="p-1.5 text-right w-24">小計</th></tr></thead>
+                                    <thead><tr class="bg-gray-100 text-gray-600 text-xs"><th class="p-1.5">品名</th><th class="p-1.5 text-center w-16">數量</th><th class="p-1.5 text-right w-24">單價/進價</th><th class="p-1.5 text-right w-28">小計/總成本</th></tr></thead>
                                     <tbody>${itemsHtml}</tbody>
                                 </table>
                             </div>
@@ -1421,15 +1561,29 @@
                 if ((!startDate || dDate >= startDate) && (!endDate || dDate <= endDate)) {
                     if (o.items && Array.isArray(o.items)) {
                         o.items.forEach(it => {
-                            if (!itemSummaryMap[it.name]) { let prod = products.find(p => p.name === it.name); itemSummaryMap[it.name] = { name: it.name, category: prod ? prod.category : '未分類', unit: it.unit || (prod ? prod.unit : '只'), cost: (prod && prod.cost !== undefined) ? prod.cost : (it.cost || 0), totalQty: 0, totalCost: 0 }; }
-                            let currentCost = itemSummaryMap[it.name].cost; itemSummaryMap[it.name].totalQty += (it.qty || 0); itemSummaryMap[it.name].totalCost += ((it.qty || 0) * currentCost);
+                            let prod = products.find(p => p.name === it.name);
+                            let periodCost = getProductCostAtDate(it.name, dDate);
+                            let mapKey = `${it.name}__${periodCost}`;
+
+                            if (!itemSummaryMap[mapKey]) { 
+                                itemSummaryMap[mapKey] = { 
+                                    name: it.name, 
+                                    category: prod ? prod.category : '未分類', 
+                                    unit: it.unit || (prod ? prod.unit : '只'), 
+                                    cost: periodCost, 
+                                    totalQty: 0, 
+                                    totalCost: 0 
+                                }; 
+                            }
+                            itemSummaryMap[mapKey].totalQty += (it.qty || 0); 
+                            itemSummaryMap[mapKey].totalCost += ((it.qty || 0) * periodCost);
                         });
                     }
                 }
             });
             let itemsArray = Object.values(itemSummaryMap); if (itemsArray.length === 0) return alert('此區間內無銷售資料可匯出！');
-            itemsArray.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
-            let exportData = itemsArray.map((it, idx) => ({ "序號": idx + 1, "商品分類": it.category, "商品名稱規格": it.name, "區間銷貨總量": it.totalQty, "單位": it.unit, "未稅進價單價": it.cost, "預估採購總額(未稅)": Math.round(it.totalCost) }));
+            itemsArray.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name) || a.cost - b.cost);
+            let exportData = itemsArray.map((it, idx) => ({ "序號": idx + 1, "商品分類": it.category, "商品名稱規格": it.name, "區間銷貨總量": it.totalQty, "單位": it.unit, "當時未稅進價單價": it.cost, "預估採購總額(未稅)": Math.round(it.totalCost) }));
             const ws = XLSX.utils.json_to_sheet(exportData); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "廠商對帳明細"); 
             
             let fileNameStart = startDate || '起';
@@ -1570,33 +1724,153 @@
         function renderProductTable() {
             let products = JSON.parse(localStorage.getItem('pos_products')) || []; let tb = document.getElementById('productTableBody'); if (!tb) return;
             tb.innerHTML = products.map(p => {
-                let costDisplay = (!p.cost || p.cost === 0) ? `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">NT$ 0 (未填成本)</span>` : `NT$ ${p.cost}`;
-                return `<tr class="border-b hover:bg-gray-50"><td class="p-2.5">${p.category}</td><td class="p-2.5 font-bold">${p.code || ''}</td><td class="p-2.5 font-semibold">${p.name}</td><td class="p-2.5">${p.unit}</td><td class="p-2.5">${costDisplay}</td><td class="p-2.5 text-center"><button onclick="editProduct('${p.name}')" class="text-blue-600 hover:underline text-xs mr-2">編輯</button><button onclick="deleteProduct('${p.name}')" class="text-red-500 hover:underline text-xs">刪除</button></td></tr>`;
+                let history = p.costHistory || [];
+                let sortedHistory = [...history].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
+                let latestEntry = sortedHistory[0];
+                let latestCost = latestEntry ? latestEntry.cost : (p.cost || 0);
+                let latestDate = latestEntry ? latestEntry.effectiveDate : '2026-01-01';
+
+                let costDisplay = (!latestCost || latestCost === 0) ? `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">NT$ 0 (未填成本)</span>` : `<span class="font-bold text-emerald-700">NT$ ${latestCost}</span>`;
+                let historyCountBadge = sortedHistory.length > 1 ? `<span class="ml-1 bg-indigo-100 text-indigo-800 text-[10px] px-1.5 py-0.5 rounded-full font-bold">共${sortedHistory.length}段價</span>` : '';
+
+                return `<tr class="border-b hover:bg-gray-50">
+                    <td class="p-2.5">${p.category}</td>
+                    <td class="p-2.5 font-bold">${p.code || ''}</td>
+                    <td class="p-2.5 font-semibold">${p.name}</td>
+                    <td class="p-2.5">${p.unit}</td>
+                    <td class="p-2.5">${costDisplay}${historyCountBadge}</td>
+                    <td class="p-2.5 text-xs text-blue-800 font-bold">${latestDate} 起</td>
+                    <td class="p-2.5 text-center space-x-2">
+                        <button onclick="openCostHistoryModal('${p.name}')" class="bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 px-2 py-0.5 rounded text-xs font-bold">📜 歷史價格</button>
+                        <button onclick="editProduct('${p.name}')" class="text-blue-600 hover:underline text-xs font-bold">調價/編輯</button>
+                        <button onclick="deleteProduct('${p.name}')" class="text-red-500 hover:underline text-xs">刪除</button>
+                    </td>
+                </tr>`;
             }).join('');
         }
 
         function editProduct(name) {
             let prod = (JSON.parse(localStorage.getItem('pos_products')) || []).find(p => p.name === name); if (!prod) return;
-            document.getElementById('pCategory').value = prod.category; document.getElementById('pCode').value = prod.code || ''; document.getElementById('pName').value = prod.name; document.getElementById('pCost').value = prod.cost || ''; document.getElementById('pUnit').value = prod.unit || '只'; document.getElementById('pCost').focus();
+            document.getElementById('pCategory').value = prod.category; 
+            document.getElementById('pCode').value = prod.code || ''; 
+            document.getElementById('pName').value = prod.name; 
+            document.getElementById('pCost').value = prod.cost || ''; 
+            document.getElementById('pEffectiveDate').value = todayStrGlobal; // 點擊調價時預設帶入今日
+            document.getElementById('pUnit').value = prod.unit || '只'; 
+            document.getElementById('pCost').focus();
+            document.getElementById('productFormTitle').scrollIntoView({ behavior: 'smooth' });
         }
 
+        // 💾 升級版：寫入區間生效日，絕不覆蓋過去已結算發票
         function saveProduct() {
-            let name = document.getElementById('pName').value.trim(); if (!name) return alert('請輸入商品名稱！');
-            let products = JSON.parse(localStorage.getItem('pos_products')) || []; let existingIdx = products.findIndex(p => p.name === name); let newCost = parseFloat(document.getElementById('pCost').value) || 0; 
+            let name = document.getElementById('pName').value.trim(); 
+            if (!name) return alert('請輸入商品名稱！');
             
-            let productData = { category: document.getElementById('pCategory').value, code: document.getElementById('pCode').value.trim(), name, cost: newCost, unit: document.getElementById('pUnit').value };
-            if (existingIdx !== -1) products[existingIdx] = productData; else products.push(productData);
+            let effectiveDate = document.getElementById('pEffectiveDate').value;
+            if (!effectiveDate) return alert('請選擇進價生效日期！');
+
+            let products = JSON.parse(localStorage.getItem('pos_products')) || []; 
+            let existingIdx = products.findIndex(p => p.name === name); 
+            let newCost = parseFloat(document.getElementById('pCost').value) || 0; 
+            let category = document.getElementById('pCategory').value;
+            let code = document.getElementById('pCode').value.trim();
+            let unit = document.getElementById('pUnit').value;
+
+            if (existingIdx !== -1) {
+                let prod = products[existingIdx];
+                prod.category = category;
+                prod.code = code;
+                prod.unit = unit;
+                if (!prod.costHistory) prod.costHistory = [];
+
+                // 檢查同一天是否已有設定，有則更新該日價格，無則新增一筆區間
+                let histIdx = prod.costHistory.findIndex(h => h.effectiveDate === effectiveDate);
+                if (histIdx !== -1) {
+                    prod.costHistory[histIdx].cost = newCost;
+                } else {
+                    prod.costHistory.push({ effectiveDate, cost: newCost });
+                }
+
+                // 依日期排序並將最新一筆價格同步寫入 prod.cost 作為快取顯示
+                prod.costHistory.sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
+                prod.cost = prod.costHistory[0].cost;
+                products[existingIdx] = prod;
+            } else {
+                products.push({ 
+                    category, 
+                    code, 
+                    name, 
+                    cost: newCost, 
+                    unit, 
+                    costHistory: [{ effectiveDate, cost: newCost }] 
+                });
+            }
+
             localStorage.setItem('pos_products', JSON.stringify(products));
+            renderProductTable(); 
+            if (typeof loadPOSReports === 'function') loadPOSReports();
 
-            let orders = JSON.parse(localStorage.getItem('pos_orders')) || []; let ordersUpdated = false;
-            orders.forEach(order => {
-                let orderNeedsUpdate = false; let newTotalCost = 0;
-                order.items.forEach(item => { if (item.name === name) { item.cost = newCost; item.subCost = item.qty * newCost; orderNeedsUpdate = true; } newTotalCost += (item.subCost || 0); });
-                if (orderNeedsUpdate) { order.totalProfit = order.subTotalNoTax - newTotalCost; ordersUpdated = true; }
-            });
-            if (ordersUpdated) { localStorage.setItem('pos_orders', JSON.stringify(orders)); if (typeof loadPOSReports === 'function') loadPOSReports(); }
+            document.getElementById('pCode').value = ''; 
+            document.getElementById('pName').value = ''; 
+            document.getElementById('pCost').value = ''; 
+            document.getElementById('pEffectiveDate').value = todayStrGlobal;
+            alert(`✅ 已成功儲存商品「${name}」！\n生效日 ${effectiveDate} 起未稅進價為 $${newCost}。\n(過去已開立之歷史發票不受影響；若需套用至該區間舊單，請至「收支狀況預測」點擊「區間校正歷史毛利」)`);
+        }
 
-            renderProductTable(); document.getElementById('pCode').value = ''; document.getElementById('pName').value = ''; document.getElementById('pCost').value = ''; alert(`已成功儲存商品：${name}！`);
+        // 📜 歷史價格檢視與刪除視窗
+        function openCostHistoryModal(productName) {
+            currentHistoryProduct = productName;
+            let products = JSON.parse(localStorage.getItem('pos_products')) || [];
+            let prod = products.find(p => p.name === productName);
+            if (!prod) return;
+
+            document.getElementById('historyProdName').innerText = `商品名稱：${prod.name} (${prod.code || '無編號'})`;
+            renderCostHistoryTable(prod);
+            document.getElementById('costHistoryModal').classList.remove('hidden');
+        }
+
+        function closeCostHistoryModal() {
+            document.getElementById('costHistoryModal').classList.add('hidden');
+            currentHistoryProduct = '';
+        }
+
+        function renderCostHistoryTable(prod) {
+            let tbody = document.getElementById('costHistoryTableBody');
+            let history = prod.costHistory || [];
+            let sorted = [...history].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
+
+            if (sorted.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="p-3 text-center text-gray-400">尚無歷史紀錄</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = sorted.map((h, idx) => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-2 font-bold text-blue-900">${h.effectiveDate} 起 ${idx === 0 ? '<span class="ml-1 bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded">目前最新</span>' : ''}</td>
+                    <td class="p-2 text-right font-bold text-gray-800">NT$ ${h.cost}</td>
+                    <td class="p-2 text-center">
+                        ${sorted.length > 1 ? `<button onclick="deleteCostHistoryEntry('${h.effectiveDate}')" class="text-red-500 hover:underline text-xs font-bold">刪除</button>` : '<span class="text-gray-300 text-xs">保留</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteCostHistoryEntry(effectiveDate) {
+            if (!confirm(`確定要刪除「${effectiveDate}」這筆歷史進價紀錄嗎？`)) return;
+            let products = JSON.parse(localStorage.getItem('pos_products')) || [];
+            let idx = products.findIndex(p => p.name === currentHistoryProduct);
+            if (idx === -1) return;
+
+            let prod = products[idx];
+            prod.costHistory = prod.costHistory.filter(h => h.effectiveDate !== effectiveDate);
+            prod.costHistory.sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
+            prod.cost = prod.costHistory.length > 0 ? prod.costHistory[0].cost : 0;
+
+            products[idx] = prod;
+            localStorage.setItem('pos_products', JSON.stringify(products));
+            renderCostHistoryTable(prod);
+            renderProductTable();
+            loadPOSReports();
         }
 
         function deleteCustomer(name) { if (!confirm(`確定要刪除客戶「${name}」嗎？刪除後將無法復原！`)) return; let customers = JSON.parse(localStorage.getItem('pos_customers')) || []; localStorage.setItem('pos_customers', JSON.stringify(customers.filter(c => c.name !== name))); renderCustomerTable(); }
@@ -1609,15 +1883,16 @@
             reader.onload = function(evt) {
                 try {
                     const data = JSON.parse(evt.target.result); for (let k in data) localStorage.setItem(k, data[k]);
+                    migrateProductCostHistory();
                     let orders = JSON.parse(localStorage.getItem('pos_orders')) || []; let products = JSON.parse(localStorage.getItem('pos_products')) || []; let categories = JSON.parse(localStorage.getItem('pos_categories')) || ['其他']; let defaultCategory = categories[0] || '其他'; let missingProducts = [];
 
-                    orders.forEach(order => { if(order.items) { order.items.forEach(item => { let prod = products.find(p => p.name === item.name); if (!prod || !prod.cost || prod.cost === 0) { if (!prod) { prod = { category: defaultCategory, code: '', name: item.name, cost: 0, unit: item.unit || '只' }; products.push(prod); } if (!missingProducts.includes(item.name)) missingProducts.push(item.name); } }); } });
+                    orders.forEach(order => { if(order.items) { order.items.forEach(item => { let prod = products.find(p => p.name === item.name); if (!prod || !prod.cost || prod.cost === 0) { if (!prod) { prod = { category: defaultCategory, code: '', name: item.name, cost: 0, unit: item.unit || '只', costHistory: [{ effectiveDate: '2026-01-01', cost: 0 }] }; products.push(prod); } if (!missingProducts.includes(item.name)) missingProducts.push(item.name); } }); } });
 
                     if (missingProducts.length > 0) {
                         localStorage.setItem('pos_products', JSON.stringify(products)); alert(`還原成功！\n\n⚠️ 系統偵測到有 ${missingProducts.length} 項全新或未填成本的商品，請記得補填未稅進價成本與產品編號！`);
                         singleItems = JSON.parse(localStorage.getItem('cf_single_v11')) || []; recurringItems = JSON.parse(localStorage.getItem('cf_recurring_v11')) || []; anchorDate = localStorage.getItem('cf_anchor_date_v11') || todayStrGlobal; anchorBank = parseFloat(localStorage.getItem('cf_anchor_bank_v11')) || 0; anchorCash = parseFloat(localStorage.getItem('cf_anchor_cash_v11')) || 0;
                         renderProductTable(); switchTab('product'); let firstNew = products.find(p => p.name === missingProducts[0]);
-                        if (firstNew) { document.getElementById('pName').value = firstNew.name; document.getElementById('pCategory').value = firstNew.category; document.getElementById('pCode').value = ''; document.getElementById('pUnit').value = firstNew.unit || '只'; document.getElementById('pCost').value = ''; document.getElementById('pCost').focus(); }
+                        if (firstNew) { document.getElementById('pName').value = firstNew.name; document.getElementById('pCategory').value = firstNew.category; document.getElementById('pCode').value = ''; document.getElementById('pUnit').value = firstNew.unit || '只'; document.getElementById('pCost').value = ''; document.getElementById('pEffectiveDate').value = '2026-01-01'; document.getElementById('pCost').focus(); }
                     } else { alert('還原成功！'); location.reload(); } e.target.value = '';
                 } catch (err) { alert('備份格式錯誤！'); }
             }; reader.readAsText(file);
