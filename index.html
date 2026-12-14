@@ -18,56 +18,52 @@
         .amt-in { color: #059669; font-weight: 600; }
         .amt-out { color: #dc2626; font-weight: 600; }
         .balance-cell { font-weight: bold; font-size: 1.05rem; }
-        .chart-container { height: 320px; width: 100%; }
+        .chart-container { height: 300px; width: 100%; }
         .project-tag { display: inline-block; padding: 2px 8px; background: #e0f2fe; color: #0369a1; border-radius: 12px; font-size: 0.8rem; font-weight: bold; margin-left: 5px; border: 1px solid #bae6fd;}
-        
-        /* 🖨️ 列印專用防衝突排版 */
+
         @media print {
             .no-print { display: none !important; }
 
-            /* 1. 銷貨憑單列印模式 (A4 雙聯) */
             body.printing-voucher * { visibility: hidden; }
             body.printing-voucher #voucherPrintArea, body.printing-voucher #voucherPrintArea * { visibility: visible; }
             body.printing-voucher #voucherPrintArea { position: absolute; left: 0; top: 0; width: 100%; background: white; margin: 0; padding: 0; display: block !important; }
-            
-            /* 2. 對帳單列印模式 */
+
             body.printing-statement * { visibility: hidden; }
             body.printing-statement #globalStatementPrint, body.printing-statement #globalStatementPrint * { visibility: visible; }
             body.printing-statement #globalStatementPrint { position: absolute; left: 0; top: 0; width: 100%; background: #ffffd9; margin: 0; padding: 20px; display: block !important; }
-            
-            /* A4 尺寸邊距設定 (銷貨憑單專用) */
+
             @page { size: A4 portrait; margin: 8mm; }
-            
-            .print-page { 
-                width: 100%; 
-                height: 280mm; 
-                page-break-after: always; 
+
+            .print-page {
+                width: 100%;
+                height: 280mm;
+                page-break-after: always;
                 display: flex;
                 flex-direction: column;
                 justify-content: space-between;
                 box-sizing: border-box;
             }
             .print-receipt {
-                height: 49%; 
+                height: 49%;
                 width: 100%;
                 box-sizing: border-box;
                 display: flex;
                 flex-direction: column;
             }
             .print-receipt-top { border-bottom: 1px dashed #666; margin-bottom: 2%; padding-bottom: 2%; }
-            
-            .print-table { 
-                width: 100%; 
-                border-collapse: collapse; 
-                font-family: "Microsoft JhengHei", sans-serif; 
-                font-size: 12px; 
-                color: black; 
-                table-layout: fixed; 
+
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-family: "Microsoft JhengHei", sans-serif;
+                font-size: 12px;
+                color: black;
+                table-layout: fixed;
             }
             .print-table th, .print-table td { border: 1px solid black; padding: 4px; line-height: 1.2; }
             .print-table-title { font-size: 32px; font-weight: bold; text-align: center; font-family: "Times New Roman", serif; }
             .print-table-sub { font-size: 18px; text-align: center; letter-spacing: 4px; margin-bottom: 5px; }
-            
+
             .label-text { color: #333; }
             .val-text { font-weight: bold; color: black; }
         }
@@ -100,15 +96,12 @@
         <!-- 主頁籤切換 -->
         <div class="flex justify-center space-x-2 md:space-x-3 mb-6 flex-wrap gap-y-2">
             <button onclick="switchTab('report')" id="btn-report" class="bg-blue-600 text-white px-4 py-2.5 rounded-lg font-semibold shadow">📊 收支狀況預測</button>
-            <button onclick="switchTab('cashflow')" id="btn-cashflow" class="bg-gray-300 text-gray-700 px-4 py-2.5 rounded-lg font-semibold shadow hover:bg-gray-400">📈 現金水位與關帳</button>
+            <button onclick="switchTab('cashflow')" id="btn-cashflow" class="bg-gray-300 text-gray-700 px-4 py-2.5 rounded-lg font-semibold shadow hover:bg-gray-400">💰 貨款、入帳與分紅</button>
             <button onclick="switchTab('orders')" id="btn-orders" class="bg-gray-300 text-gray-700 px-4 py-2.5 rounded-lg font-semibold shadow hover:bg-gray-400">📑 發票單據管理</button>
             <button onclick="switchTab('import')" id="btn-import" class="bg-gray-300 text-gray-700 px-4 py-2.5 rounded-lg font-semibold shadow hover:bg-gray-400">⚡ 電子發票轉入</button>
-            <button onclick="switchTab('customer')" id="btn-customer" class="bg-gray-300 text-gray-700 px-4 py-2.5 rounded-lg font-semibold shadow hover:bg-gray-400">🏢 客戶與集團分店</button>
+            <button onclick="switchTab('customer')" id="btn-customer" class="bg-gray-300 text-gray-700 px-4 py-2.5 rounded-lg font-semibold shadow hover:bg-gray-400">🏢 分店與客戶資料</button>
             <button onclick="switchTab('product')" id="btn-product" class="bg-gray-300 text-gray-700 px-4 py-2.5 rounded-lg font-semibold shadow hover:bg-gray-400">📦 商品成本與分類</button>
         </div>
-
-        <!-- 近 7 日待繳預警 -->
-        <div id="upcoming-alert" class="bg-red-50 border-l-4 border-red-600 p-4 rounded-lg mb-6 hidden shadow-sm"></div>
 
         <!-- ================= 1. 收支狀況預測 ================= -->
         <div id="tab-report" class="bg-white p-6 rounded-xl shadow-md border space-y-6">
@@ -129,7 +122,7 @@
                     📑 匯出 401 營業稅申報總月報表
                 </button>
             </div>
-            
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r shadow-sm">
                     <p class="text-gray-600 text-sm font-semibold">區間累積總銷售額 (含稅總額)：</p>
@@ -182,7 +175,7 @@
             </div>
 
             <div class="border-t pt-4">
-                <div class="flex justify-between items-center mb-3">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-3 gap-3">
                     <div>
                         <h3 class="text-lg font-bold text-gray-700">📦 進貨廠商銷貨品項與成本對帳彙總</h3>
                         <p class="text-xs text-gray-500">依「實際出貨日」對應當時的區間進價自動彙總。若同區間內商品有調價，系統會自動依不同進價分列顯示。</p>
@@ -225,143 +218,207 @@
             </div>
         </div>
 
-        <!-- ================= 2. 現金水位 ================= -->
+        <!-- ================= 2. 貨款、入帳與分紅 ================= -->
         <div id="tab-cashflow" class="space-y-6 hidden">
-            <div class="bg-white p-6 rounded-xl shadow-md border">
-                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
-                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 flex-1 w-full">
-                        <h3 class="text-blue-900 font-bold text-lg">📊 今日預估總水位 (Today)</h3>
-                        <p class="text-xs text-blue-600 mt-1">自動從關帳基準日推算至今日之總額 (銀行+現金)</p>
-                        <div class="text-3xl font-extrabold text-blue-700 mt-2">NT$ <span id="today-total-display">0</span></div>
+            <!-- 頂部核心總覽：銀行入帳餘額 / 應收款項 / 應付貨款 -->
+            <div class="bg-white p-6 rounded-xl shadow-md border space-y-4">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b pb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800">🏦 銀行入帳與資金核心看板</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">以你填寫的銀行餘額為主；未沖帳應收款僅供參考（匯費或零星雜費不強求死扣）。</p>
                     </div>
-                    
-                    <div class="flex-1 w-full space-y-3">
-                        <div class="flex items-center space-x-2">
-                            <span class="bg-red-100 text-red-700 text-xs font-bold px-2.5 py-1 rounded">🔒 關帳與對帳基準</span>
-                            <span class="text-xs text-gray-500">此日期前之紀錄將鎖定防呆</span>
+                    <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-3 rounded-lg border">
+                        <div>
+                            <label class="text-[11px] font-bold text-gray-600 block">基準日期</label>
+                            <input type="date" id="anchor-date" onchange="saveAndUpdateCashflow()" class="border rounded p-1.5 text-xs font-bold bg-white">
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-                            <div>
-                                <label class="text-xs font-bold text-gray-600">基準日期：</label>
-                                <input type="date" id="anchor-date" onchange="saveAndUpdateCashflow()" class="w-full border rounded p-1.5 text-sm bg-red-50 border-red-200 font-bold">
-                            </div>
-                            <div>
-                                <label class="text-xs font-bold text-gray-600">🏦 銀行確認餘額：</label>
-                                <input type="number" id="anchor-bank" onchange="saveAndUpdateCashflow()" class="w-full border rounded p-1.5 text-sm font-bold">
-                            </div>
-                            <div>
-                                <label class="text-xs font-bold text-gray-600">💵 現金確認餘額：</label>
-                                <input type="number" id="anchor-cash" onchange="saveAndUpdateCashflow()" class="w-full border rounded p-1.5 text-sm font-bold">
-                            </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-blue-800 block">🏦 銀行確認餘額</label>
+                            <input type="number" id="anchor-bank" onchange="saveAndUpdateCashflow()" class="border rounded p-1.5 text-xs font-bold w-32 bg-white">
                         </div>
-                        <div class="flex items-center space-x-2 pt-2 border-t border-dashed">
-                            <span class="text-xs font-bold text-gray-600">🔄 內部調度：</span>
-                            <input type="number" id="transfer-amount" placeholder="金額" class="border rounded p-1.5 text-sm w-28">
-                            <button onclick="executeTransfer('toBank')" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold px-3 py-2 rounded">現金 ➔ 存入銀行</button>
-                            <button onclick="executeTransfer('toCash')" class="bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold px-3 py-2 rounded">銀行 ➔ 領出零用金</button>
+                        <div>
+                            <label class="text-[11px] font-bold text-amber-800 block">🛡️ 預留週轉金</label>
+                            <input type="number" id="reserve-amount" onchange="saveAndUpdateCashflow()" class="border rounded p-1.5 text-xs font-bold w-28 bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r">
+                        <p class="text-xs font-bold text-blue-900">目前銀行餘額 (依確認餘額扣出帳)</p>
+                        <p id="cf-bank-balance" class="text-2xl font-extrabold text-blue-700 mt-1">NT$ 0</p>
+                        <p id="cf-cleared-count" class="text-[11px] text-blue-600 mt-1">已沖帳發票：0 筆</p>
+                    </div>
+
+                    <div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-r">
+                        <p class="text-xs font-bold text-emerald-900">全部未沖帳應收款參考 (含稅)</p>
+                        <p id="cf-unpaid-receivable" class="text-2xl font-extrabold text-emerald-700 mt-1">NT$ 0</p>
+                        <p id="cf-unpaid-count" class="text-[11px] text-emerald-600 mt-1">待沖帳發票：0 筆（僅供參考）</p>
+                    </div>
+
+                    <div class="bg-rose-50 border-l-4 border-rose-600 p-4 rounded-r">
+                        <p class="text-xs font-bold text-rose-900">選取區間應付貨款 (未稅)</p>
+                        <p id="cf-vendor-payable" class="text-2xl font-extrabold text-rose-700 mt-1">NT$ 0</p>
+                        <p id="cf-vendor-paid-badge" class="text-[11px] text-rose-600 mt-1">狀態：未標記已付</p>
+                    </div>
+
+                    <div class="bg-indigo-50 border-l-4 border-indigo-600 p-4 rounded-r">
+                        <p class="text-xs font-bold text-indigo-900">目前銀行扣貨款與預留金後可分配</p>
+                        <p id="cf-distributable" class="text-2xl font-extrabold text-indigo-700 mt-1">NT$ 0</p>
+                        <p id="cf-per-share-hint" class="text-[11px] text-indigo-600 mt-1">建議每人上限：NT$ 0</p>
+                    </div>
+                </div>
+
+                <!-- 預計入帳與下期貨款夠不夠試算 -->
+                <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-4 space-y-3">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-sky-950">🔮 預計入帳與下期貨款試算（例如：11月帳款 12月底入帳 vs. 1/10 付貨款）</h3>
+                            <p class="text-xs text-sky-800">挑出指定發票區間內「尚未沖帳」的金額，加上目前銀行餘額，預估付完下期貨款後是否足夠。</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex items-center gap-1 bg-white px-2.5 py-1.5 rounded border border-sky-300">
+                                <span class="text-xs font-bold text-sky-900">預計入帳發票起：</span>
+                                <input type="date" id="forecastInStart" onchange="updateCashflowSystem()" class="text-xs font-bold outline-none">
+                                <span class="text-xs font-bold text-sky-900 ml-1">迄：</span>
+                                <input type="date" id="forecastInEnd" onchange="updateCashflowSystem()" class="text-xs font-bold outline-none">
+                            </div>
+                            <button onclick="setForecastPrevMonth()" class="bg-white hover:bg-sky-100 text-sky-900 text-xs px-2.5 py-1.5 rounded font-bold border border-sky-300">📅 上月 1~月底</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-stretch">
+                        <div class="bg-white p-3 rounded-lg border border-sky-200">
+                            <span class="text-[11px] font-bold text-gray-500 block">1. 指定區間未沖帳預計入帳</span>
+                            <span id="fc-expected-in" class="text-lg font-extrabold text-emerald-700">NT$ 0</span>
+                            <span id="fc-expected-count" class="text-[11px] text-gray-500 block mt-0.5">共 0 筆未沖帳發票</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-sky-200">
+                            <span class="text-[11px] font-bold text-gray-500 block">2. 預估入帳後可動用總資金</span>
+                            <span id="fc-total-available" class="text-lg font-extrabold text-blue-700">NT$ 0</span>
+                            <span class="text-[11px] text-gray-400 block mt-0.5">目前銀行餘額 ＋ 預計入帳</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-sky-200">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[11px] font-bold text-gray-500">3. 預計支付貨款 (例如 1/10)</span>
+                                <button onclick="syncForecastOutFromVendor()" class="text-[10px] text-indigo-700 underline font-bold">帶入下方貨款</button>
+                            </div>
+                            <input type="number" id="forecastOutAmount" placeholder="輸入預計付貨款金額" oninput="updateCashflowSystem()" class="mt-1 w-full border rounded px-2 py-1 text-sm font-bold text-rose-700 bg-rose-50/40">
+                        </div>
+                        <div id="fc-result-box" class="bg-white p-3 rounded-lg border border-sky-200">
+                            <span class="text-[11px] font-bold text-gray-500 block">4. 付完貨款後預估剩餘 / 差額</span>
+                            <span id="fc-net-after-pay" class="text-lg font-extrabold text-indigo-700">NT$ 0</span>
+                            <span id="fc-status-text" class="text-[11px] font-bold text-emerald-700 block mt-0.5">水位充足</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-4 bg-white p-6 rounded-xl shadow-md border self-start">
-                    <div class="flex space-x-2 mb-4 bg-gray-100 p-1 rounded-lg">
-                        <button onclick="switchSubTab('single')" id="subtab-single" class="flex-1 py-1.5 text-sm font-bold rounded bg-white text-blue-600 shadow">單次收支</button>
-                        <button onclick="switchSubTab('recurring')" id="subtab-recurring" class="flex-1 py-1.5 text-sm font-bold rounded text-gray-600">每月固定</button>
+            <!-- 1. 彈性區間應付貨款 -->
+            <div class="bg-white p-6 rounded-xl shadow-md border">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b pb-3 mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800">📦 1. 貨款要給多少（彈性結算區間）</h3>
+                        <p class="text-xs text-gray-500">預設為當自然月 1 號至月底；若遇年底或出納異動提前/延後結算，可直接改起迄日期。</p>
                     </div>
-
-                    <datalist id="existing-tags"></datalist>
-
-                    <div id="single-form" class="space-y-3">
-                        <div>
-                            <label class="text-xs font-semibold text-gray-600">預計日期 (兌現/實際收付日)</label>
-                            <input type="date" id="item-date" class="w-full border rounded p-2 text-sm">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1 bg-amber-50 px-2.5 py-1.5 rounded border border-amber-200">
+                            <span class="text-xs font-bold text-amber-900">起：</span>
+                            <input type="date" id="vendorPayStart" onchange="updateCashflowSystem()" class="text-xs font-bold bg-transparent outline-none">
+                            <span class="text-xs font-bold text-amber-900 ml-1">迄：</span>
+                            <input type="date" id="vendorPayEnd" onchange="updateCashflowSystem()" class="text-xs font-bold bg-transparent outline-none">
                         </div>
-                        <div>
-                            <label class="text-xs font-semibold text-gray-600">項目名稱</label>
-                            <input type="text" id="item-name" placeholder="例如：某客戶貨款、採購設備" class="w-full border rounded p-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="text-xs font-semibold text-gray-600">收支類別</label>
-                            <select id="item-type" class="w-full border rounded p-2 text-sm bg-white">
-                                <option value="income">🟢 收入 (實收淨額)</option>
-                                <option value="expense">🔴 支出 (實際付出)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-xs font-semibold text-gray-600">專案/分類標籤</label>
-                            <input type="text" id="item-tag" list="existing-tags" placeholder="例如：日常營運" class="w-full border rounded p-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="text-xs font-semibold text-gray-600">金額 (NTD)</label>
-                            <input type="number" id="item-amount" placeholder="輸入金額" class="w-full border rounded p-2 text-sm">
-                        </div>
-                        <button onclick="addSingleItem()" class="w-full bg-blue-600 text-white font-bold py-2 rounded shadow hover:bg-blue-700">加入排程</button>
-                    </div>
-
-                    <div id="recurring-form" class="space-y-3 hidden">
-                        <div>
-                            <label class="text-xs font-semibold text-gray-600">每月幾號發生</label>
-                            <select id="rec-day" class="w-full border rounded p-2 text-sm bg-white">
-                                <script>for(let i=1;i<=31;i++) document.write(`<option value="${i}">${i} 號</option>`)</script>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-xs font-semibold text-gray-600">項目名稱</label>
-                            <input type="text" id="rec-name" placeholder="例如：租金、貸款、薪資" class="w-full border rounded p-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="text-xs font-semibold text-gray-600">收支類別</label>
-                            <select id="rec-type" class="w-full border rounded p-2 text-sm bg-white">
-                                <option value="expense">🔴 固定支出</option>
-                                <option value="income">🟢 固定收入</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-xs font-semibold text-gray-600">專案/分類標籤</label>
-                            <input type="text" id="rec-tag" list="existing-tags" placeholder="例如：日常營運" class="w-full border rounded p-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="text-xs font-semibold text-gray-600">金額 (NTD)</label>
-                            <input type="number" id="rec-amount" placeholder="輸入金額" class="w-full border rounded p-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="text-xs font-semibold text-gray-600">結束年月 (選填)</label>
-                            <input type="month" id="rec-end" class="w-full border rounded p-2 text-sm">
-                        </div>
-                        <button onclick="addRecurringItem()" class="w-full bg-amber-600 text-white font-bold py-2 rounded shadow hover:bg-amber-700">新增固定設定</button>
+                        <button onclick="setVendorPayCurrentMonth()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs px-2.5 py-1.5 rounded font-bold border">📅 當月 1~月底</button>
+                        <button onclick="recordVendorPayment()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-3 py-1.5 rounded font-bold shadow">💸 登記此區間貨款已付</button>
                     </div>
                 </div>
 
-                <div class="lg:col-span-8 space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-md border">
-                        <div class="flex justify-between items-center mb-4">
-                            <h2 class="font-bold text-gray-700 text-lg">📈 資金水位趨勢 (<span id="chart-title-mode">總金流</span>)</h2>
-                            <select id="filter-tag" onchange="updateCashflowSystem()" class="border rounded p-1 text-xs">
-                                <option value="all">顯示全部</option>
-                            </select>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-amber-50 text-amber-900 text-xs">
+                                <th class="p-2 border">品名規格</th>
+                                <th class="p-2 border text-center w-24">區間數量</th>
+                                <th class="p-2 border text-center w-16">單位</th>
+                                <th class="p-2 border text-right w-28">當時未稅進價</th>
+                                <th class="p-2 border text-right w-32">未稅貨款小計</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cf-vendor-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 2. 股東出資與每月分紅總表 -->
+            <div class="bg-white p-6 rounded-xl shadow-md border space-y-5">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-3 gap-2">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800">🤝 2. 股東出資與每月分紅總表</h3>
+                        <p class="text-xs text-gray-500">支援出資 0 元建檔與個別填寫分紅金額（未領填 0 即可），零頭自動留存於公司銀行餘額。</p>
+                    </div>
+                    <div class="text-xs font-bold bg-indigo-50 text-indigo-900 px-3 py-2 rounded-lg border border-indigo-200">
+                        成員人數：<span id="sh-count">0</span> 人 ｜ 累計出資總額：NT$ <span id="sh-total-invest">0</span> ｜ 累計已發分紅：NT$ <span id="sh-total-div">0</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-indigo-100 text-indigo-950 text-xs">
+                                <th class="p-2.5 border">姓名 / 身分</th>
+                                <th class="p-2.5 border text-right">累計投資本金</th>
+                                <th class="p-2.5 border text-center">出資佔比</th>
+                                <th class="p-2.5 border text-right">累計已領分紅</th>
+                                <th class="p-2.5 border text-center">本金回收率</th>
+                                <th class="p-2.5 border text-center w-24">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shareholder-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+                    <div class="bg-gray-50 p-4 rounded-lg border space-y-3 self-start">
+                        <h4 class="font-bold text-gray-700 text-sm">➕ 新增股東 / 登記出資（可填 0）</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input type="text" id="sh-name" placeholder="姓名" class="border rounded p-2 text-sm bg-white">
+                            <input type="number" id="sh-invest" placeholder="投資金額 (可填 0)" min="0" class="border rounded p-2 text-sm bg-white">
+                            <input type="text" id="sh-role" placeholder="身分/備註 (選填)" class="border rounded p-2 text-sm bg-white">
                         </div>
-                        <div class="chart-container"><canvas id="balanceChart"></canvas></div>
+                        <button onclick="addOrUpdateShareholder()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded shadow">儲存出資紀錄</button>
                     </div>
 
-                    <div class="bg-white p-6 rounded-xl shadow-md border">
-                        <h2 class="font-bold text-gray-700 text-lg mb-4">📅 資金流水帳明細</h2>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-sm">
-                                <thead>
-                                    <tr class="bg-gray-50 border-b">
-                                        <th class="p-2 border-b">日期</th>
-                                        <th class="p-2 border-b">項目名稱</th>
-                                        <th class="p-2 border-b">類型</th>
-                                        <th class="p-2 border-b">金額</th>
-                                        <th class="p-2 border-b">累計餘額</th>
-                                        <th class="p-2 border-b text-center">操作</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="timeline-body"></tbody>
-                            </table>
+                    <div class="bg-emerald-50/60 p-4 rounded-lg border border-emerald-200 space-y-3">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <h4 class="font-bold text-emerald-900 text-sm">💵 登記本期分紅發放（可個別填寫實領整數）</h4>
+                            <button onclick="fillSuggestedDividend()" class="text-xs bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-2.5 py-1 rounded font-bold border border-emerald-300">各欄帶入建議上限</button>
                         </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-gray-600 block mb-1">發放日期</label>
+                            <input type="date" id="div-date" class="border rounded p-2 text-sm bg-white w-full sm:w-48">
+                        </div>
+                        <div id="div-individual-inputs" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                        <div class="flex items-center justify-between pt-2 border-t border-emerald-200/70">
+                            <span class="text-xs font-bold text-emerald-950">本期發放合計：NT$ <span id="div-batch-total">0</span></span>
+                            <button onclick="distributeDividend()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded shadow">✅ 確認發放並扣減銀行餘額</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-gray-700 text-sm mb-2">📜 分紅與貨款出帳紀錄</h4>
+                    <div class="overflow-x-auto max-h-60 overflow-y-auto border rounded">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-700">
+                                    <th class="p-2 border-b">日期</th>
+                                    <th class="p-2 border-b">項目說明</th>
+                                    <th class="p-2 border-b text-right">金額</th>
+                                    <th class="p-2 border-b text-center w-16">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payout-log-body"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -370,51 +427,98 @@
         <!-- ================= 3. 發票單據管理 ================= -->
         <div id="tab-orders" class="bg-white p-6 rounded-xl shadow-md border hidden">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-4 mb-4 gap-4">
-                <h2 class="text-xl font-bold text-gray-700">📑 已轉入之電子發票單據紀錄</h2>
-                
-                <button onclick="printSelectedVouchers()" class="bg-gray-800 text-white hover:bg-gray-900 text-sm px-4 py-2.5 rounded-lg font-bold shadow-md flex items-center gap-2">
-                    🖨️ 批次列印勾選單據 (自動雙聯)
-                </button>
+                <div>
+                    <h2 class="text-xl font-bold text-gray-700">📑 已轉入之電子發票單據紀錄</h2>
+                    <p id="orderDisplayInfo" class="text-xs text-gray-500 mt-0.5"></p>
+                    <p id="billedUnpaidSummary" class="text-xs font-bold text-orange-800 bg-orange-50 border border-orange-200 inline-block px-2.5 py-1 rounded mt-1.5">
+                        📌 目前篩選中「已請款未入帳」：0 筆，合計 NT$ 0
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="quickFilterBilledUnpaid()" id="btn-billed-unpaid" class="bg-orange-600 text-white hover:bg-orange-700 text-xs px-3 py-2.5 rounded-lg font-bold shadow">
+                        📌 僅看已請款未入帳
+                    </button>
+                    <button onclick="showAllOrders()" id="btn-show-all-orders" class="bg-indigo-600 text-white hover:bg-indigo-700 text-xs px-3 py-2.5 rounded-lg font-bold shadow">
+                        📋 顯示全部 (Ctrl+F 全搜)
+                    </button>
+                    <button onclick="selectAllFilteredOrders()" class="bg-slate-200 text-slate-800 hover:bg-slate-300 text-xs px-3 py-2.5 rounded-lg font-bold border">
+                        ☑️ 全選目前顯示
+                    </button>
+                    <button onclick="batchClearSelectedOrders()" class="bg-emerald-600 text-white hover:bg-emerald-700 text-xs px-3 py-2.5 rounded-lg font-bold shadow">
+                        ✅ 批次沖帳
+                    </button>
+                    <button onclick="printSelectedVouchers()" class="bg-gray-800 text-white hover:bg-gray-900 text-xs px-4 py-2.5 rounded-lg font-bold shadow-md flex items-center gap-1">
+                        🖨️ 批次列印勾選單據 (自動雙聯)
+                    </button>
+                </div>
             </div>
-            
-            <div class="bg-gray-50 p-4 rounded-lg border mb-4 flex flex-wrap gap-4 items-center">
+
+            <div class="bg-gray-50 p-4 rounded-lg border mb-4 flex flex-wrap gap-3 items-center">
                 <span class="font-bold text-gray-700 w-full md:w-auto">🔍 篩選條件：</span>
-                <div class="flex items-center space-x-2">
-                    <label class="text-xs font-bold text-gray-600">發票起日</label>
-                    <input type="date" id="orderFilterStart" class="border rounded p-1.5 text-sm" onchange="renderOrderList()">
-                </div>
-                <div class="flex items-center space-x-2">
-                    <label class="text-xs font-bold text-gray-600">發票迄日</label>
-                    <input type="date" id="orderFilterEnd" class="border rounded p-1.5 text-sm" onchange="renderOrderList()">
-                </div>
-                <div class="flex items-center space-x-2">
-                    <label class="text-xs font-bold text-gray-600">店家名稱</label>
-                    <select id="orderFilterStore" class="border rounded p-1.5 text-sm bg-white min-w-[150px]" onchange="renderOrderList()">
-                        <option value="all">顯示全部店家</option>
+                <div class="flex items-center space-x-1.5">
+                    <label class="text-xs font-bold text-orange-800">請款歸屬月</label>
+                    <select id="orderFilterBillingMonth" class="border border-orange-300 rounded p-1.5 text-sm bg-orange-50 font-bold text-orange-900 min-w-[125px]" onchange="resetOrderLimitAndRender()">
+                        <option value="all">全部月份</option>
                     </select>
                 </div>
-                
-                <div class="flex items-center space-x-2">
-                    <label class="text-xs font-bold text-gray-600">交發票狀態</label>
-                    <select id="orderFilterPrinted" class="border rounded p-1.5 text-sm bg-white" onchange="renderOrderList()">
+                <div class="flex items-center space-x-1.5">
+                    <label class="text-xs font-bold text-gray-600">品名/關鍵字</label>
+                    <input type="text" id="orderFilterKeyword" placeholder="輸入品名或發票號..." class="border rounded p-1.5 text-sm bg-white w-40" oninput="resetOrderLimitAndRender()">
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <label class="text-xs font-bold text-gray-600">發票起日</label>
+                    <input type="date" id="orderFilterStart" class="border rounded p-1.5 text-sm" onchange="resetOrderLimitAndRender()">
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <label class="text-xs font-bold text-gray-600">發票迄日</label>
+                    <input type="date" id="orderFilterEnd" class="border rounded p-1.5 text-sm" onchange="resetOrderLimitAndRender()">
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <label class="text-xs font-bold text-gray-600">分店名稱</label>
+                    <select id="orderFilterStore" class="border rounded p-1.5 text-sm bg-white min-w-[140px]" onchange="resetOrderLimitAndRender()">
+                        <option value="all">顯示全部分店</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center space-x-1.5">
+                    <label class="text-xs font-bold text-gray-600">交發票</label>
+                    <select id="orderFilterPrinted" class="border rounded p-1.5 text-sm bg-white" onchange="resetOrderLimitAndRender()">
                         <option value="all">全部</option>
                         <option value="printed">🖨️ 已交發票</option>
                         <option value="unprinted">未交發票</option>
                     </select>
                 </div>
-                <div class="flex items-center space-x-2">
-                    <label class="text-xs font-bold text-gray-600">請款狀態</label>
-                    <select id="orderFilterBilled" class="border rounded p-1.5 text-sm bg-white" onchange="renderOrderList()">
+                <div class="flex items-center space-x-1.5">
+                    <label class="text-xs font-bold text-gray-600">請款</label>
+                    <select id="orderFilterBilled" class="border rounded p-1.5 text-sm bg-white" onchange="resetOrderLimitAndRender()">
                         <option value="all">全部</option>
                         <option value="billed">📄 已結算請款</option>
                         <option value="unbilled">未請款</option>
                     </select>
                 </div>
-                
+                <div class="flex items-center space-x-1.5">
+                    <label class="text-xs font-bold text-gray-600">沖帳</label>
+                    <select id="orderFilterCleared" class="border rounded p-1.5 text-sm bg-white" onchange="resetOrderLimitAndRender()">
+                        <option value="all">全部</option>
+                        <option value="uncleared">⏳ 未沖帳</option>
+                        <option value="cleared">✅ 已沖帳</option>
+                    </select>
+                </div>
+
                 <button onclick="clearOrderFilters()" class="bg-gray-200 text-gray-700 hover:bg-gray-300 text-xs px-3 py-1.5 rounded font-bold border border-gray-400 shadow-sm">清除篩選</button>
             </div>
 
             <div id="orderList" class="space-y-4"></div>
+
+            <div id="orderLoadMoreBar" class="mt-5 flex justify-center gap-3 hidden">
+                <button onclick="loadMoreOrders(50)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow">
+                    ⬇️ 載入更多 50 筆
+                </button>
+                <button onclick="showAllOrders()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold px-4 py-2 rounded-lg border">
+                    📋 顯示全部單據
+                </button>
+            </div>
         </div>
 
         <!-- ================= 4. 電子發票轉入 ================= -->
@@ -423,24 +527,22 @@
             <div class="bg-blue-50 border border-blue-200 p-6 rounded-lg text-center max-w-xl mx-auto space-y-4">
                 <h3 class="font-bold text-blue-900 text-lg">📥 上傳你的電子發票明細檔案</h3>
                 <p class="text-xs text-blue-700 leading-relaxed">
-                    💡 系統自動計算：<br>
-- 發票日在 **1~25 號** ➔ 自動排入 **「次月 20 號」** 資金收入<br>
-- 發票日在 **26 號以後** ➔ 自動排入 **「大後月 20 號」** 資金收入<br>
-- 轉入時自動依**發票出貨日**套用對應區間的未稅進價成本
+                    💡 轉入時自動依**發票出貨日**套用對應區間的未稅進價成本；<br>
+                    各分店關帳時間不一，可至「發票單據管理」勾選整批沖帳。
                 </p>
                 <input type="file" id="excelFile" accept=".xlsx, .xls, .csv" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700">
-                <button onclick="importInvoiceExcel()" class="bg-emerald-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-emerald-700 shadow-md w-full">🚀 開始解析並轉入帳務與資金鏈</button>
+                <button onclick="importInvoiceExcel()" class="bg-emerald-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-emerald-700 shadow-md w-full">🚀 開始解析並轉入帳務</button>
             </div>
         </div>
 
-        <!-- ================= 5. 客戶與分店 ================= -->
+        <!-- ================= 5. 分店與客戶資料 ================= -->
         <div id="tab-customer" class="bg-white p-6 rounded-xl shadow-md border hidden space-y-6">
-            <h2 class="text-xl font-bold border-b pb-2 text-gray-700">客戶與集團分店資料維護</h2>
+            <h2 class="text-xl font-bold border-b pb-2 text-gray-700">分店與客戶資料維護</h2>
             <div class="bg-gray-50 p-4 rounded-lg border">
-                <h3 id="customerFormTitle" class="font-bold text-gray-700 mb-3">新增 / 編輯客戶</h3>
-                
-                <input type="hidden" id="cOriginalName"> 
-                
+                <h3 id="customerFormTitle" class="font-bold text-gray-700 mb-3">新增 / 編輯分店</h3>
+
+                <input type="hidden" id="cOriginalName">
+
                 <div class="grid grid-cols-1 md:grid-cols-6 gap-3 mb-3">
                     <input type="text" id="cName" placeholder="分店/客戶名稱" class="border rounded p-2 text-sm">
                     <input type="text" id="cCode" placeholder="客戶代號" class="border rounded p-2 text-sm">
@@ -449,13 +551,13 @@
                     <input type="text" id="cPhone" placeholder="聯絡電話" class="border rounded p-2 text-sm">
                     <input type="text" id="cAddress" placeholder="地址/備註" class="border rounded p-2 text-sm">
                 </div>
-                <button onclick="saveCustomer()" id="customerSubmitBtn" class="bg-emerald-600 text-white px-5 py-2 rounded text-sm font-bold hover:bg-emerald-700">新增客戶</button>
+                <button onclick="saveCustomer()" id="customerSubmitBtn" class="bg-emerald-600 text-white px-5 py-2 rounded text-sm font-bold hover:bg-emerald-700">新增分店</button>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
                         <tr class="bg-gray-100 text-gray-700">
-                            <th class="p-2.5 border">客戶名稱</th><th class="p-2.5 border">代號</th>
+                            <th class="p-2.5 border">分店名稱</th><th class="p-2.5 border">代號</th>
                             <th class="p-2.5 border">所屬集團</th><th class="p-2.5 border">統編</th>
                             <th class="p-2.5 border">電話</th><th class="p-2.5 border">備註</th><th class="p-2.5 border text-center">操作</th>
                         </tr>
@@ -532,10 +634,8 @@
         </div>
     </div>
 
-    <!-- 🖨️ 隱藏列印區：銷貨憑單 (多聯排版) -->
+    <!-- 🖨️ 隱藏列印區 -->
     <div id="voucherPrintArea" class="hidden"></div>
-    
-    <!-- 🖨️ 隱藏列印區：全域對帳單 -->
     <div id="globalStatementPrint" class="hidden"></div>
 
     <!-- 📜 商品歷史價格區間 Modal -->
@@ -545,7 +645,7 @@
             <h2 class="text-lg font-bold mb-1 text-gray-800">📜 歷史進價區間紀錄</h2>
             <p id="historyProdName" class="text-sm font-bold text-blue-700 mb-3 border-b pb-2"></p>
             <p class="text-xs text-gray-500 mb-3">系統會自動依照發票的「實際出貨日」，套用小於或等於該出貨日的最近一筆生效進價。</p>
-            
+
             <div class="overflow-x-auto max-h-64 overflow-y-auto border rounded mb-4">
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
@@ -558,14 +658,14 @@
                     <tbody id="costHistoryTableBody"></tbody>
                 </table>
             </div>
-            
+
             <div class="flex justify-end">
                 <button onclick="closeCostHistoryModal()" class="bg-gray-200 text-gray-800 px-5 py-2 rounded-lg text-sm font-bold hover:bg-gray-300">關閉</button>
             </div>
         </div>
     </div>
 
-    <!-- 報表 Modals... -->
+    <!-- 報表 Modals -->
     <div id="tax401Modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50 p-4 no-print">
         <div class="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 relative">
             <button onclick="close401Modal()" class="absolute top-4 right-4 text-gray-400 font-bold">✕</button>
@@ -630,7 +730,7 @@
             <input type="hidden" id="editInvNumOriginal">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div><label class="text-xs font-bold text-gray-600">店家名稱</label><select id="editInvStore" class="w-full border rounded p-2 text-sm font-bold text-blue-800 bg-white"></select></div>
+                <div><label class="text-xs font-bold text-gray-600">分店/客戶名稱</label><select id="editInvStore" class="w-full border rounded p-2 text-sm font-bold text-blue-800 bg-white"></select></div>
                 <div><label class="text-xs font-bold text-gray-600">發票號碼</label><input type="text" id="editInvNumber" class="w-full border rounded p-2 text-sm text-gray-600"></div>
                 <div><label class="text-xs font-bold text-gray-600">發票日期 (影響 401 稅務)</label><input type="date" id="editInvSaleDate" class="w-full border rounded p-2 text-sm text-gray-600"></div>
                 <div><label class="text-xs font-bold text-gray-600">出貨日期 (影響區間進價與廠商對帳)</label><input type="date" id="editInvDeliveryDate" class="w-full border rounded p-2 text-sm text-amber-700 bg-amber-50"></div>
@@ -679,33 +779,42 @@
     </div>
 
     <script>
-        const API_URL = "https://script.google.com/macros/s/AKfycbw2vGzfFyo-mNRSqWOG5fxRPnx8jzTG4jxeS2k8dMoA6mataOzCDD8E4rN4io2u7Y5mOQ/exec"; 
+        const API_URL = "https://script.google.com/macros/s/AKfycbw2vGzfFyo-mNRSqWOG5fxRPnx8jzTG4jxeS2k8dMoA6mataOzCDD8E4rN4io2u7Y5mOQ/exec";
 
         function getLocalDateString(d) {
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
         const todayStrGlobal = getLocalDateString(new Date());
-        let lineChartInstance = null;
         let barChartInstance = null;
         let currentStatementStore = '';
         let currentHistoryProduct = '';
 
-        let singleItems = JSON.parse(localStorage.getItem('cf_single_v11')) || [];
-        let recurringItems = JSON.parse(localStorage.getItem('cf_recurring_v11')) || [];
+        // 單據列表預設顯示最近 50 筆，明細永遠展開（支援 Ctrl+F）
+        let orderDisplayLimit = 50;
+
+        // 銀行水位與股東出資/分紅狀態
         let anchorDate = localStorage.getItem('cf_anchor_date_v11') || todayStrGlobal;
         let anchorBank = parseFloat(localStorage.getItem('cf_anchor_bank_v11')) || 0;
-        let anchorCash = parseFloat(localStorage.getItem('cf_anchor_cash_v11')) || 0;
+        let reserveAmount = parseFloat(localStorage.getItem('cf_reserve_v1')) || 0;
+        let shareholders = JSON.parse(localStorage.getItem('dj_shareholders_v1')) || [];
+        let payoutLogs = JSON.parse(localStorage.getItem('dj_payout_logs_v1')) || [];
+        let paidVendorPeriods = JSON.parse(localStorage.getItem('dj_paid_vendor_periods_v1')) || [];
+        let suggestedDividendPerPerson = 0;
 
         window.onload = function() {
             initDefaultData();
             migrateProductCostHistory();
-            document.getElementById('item-date').valueAsDate = new Date();
+
             document.getElementById('pEffectiveDate').value = todayStrGlobal;
             document.getElementById('anchor-date').value = anchorDate;
             document.getElementById('anchor-bank').value = anchorBank;
-            document.getElementById('anchor-cash').value = anchorCash;
+            document.getElementById('reserve-amount').value = reserveAmount;
+            document.getElementById('div-date').value = todayStrGlobal;
+
             setReportPeriod('closing');
+            setVendorPayCurrentMonth();
+            setForecastPrevMonth();
             renderCategoryDropdowns();
             renderCustomerTable();
             renderProductTable();
@@ -719,7 +828,6 @@
             if (!localStorage.getItem('pos_customers')) localStorage.setItem('pos_customers', JSON.stringify([{ name: '台灣卜蜂企業股份有限公司', code: '20000002', group: '台灣卜蜂企業股份有限公司', taxId: '36514783', phone: '04-22223333', address: '' }]));
         }
 
-        // 🔄 向下相容：確保所有舊有商品資料都具備 costHistory 陣列
         function migrateProductCostHistory() {
             let products = JSON.parse(localStorage.getItem('pos_products')) || [];
             let changed = false;
@@ -732,7 +840,6 @@
             if (changed) localStorage.setItem('pos_products', JSON.stringify(products));
         }
 
-        // 🎯 核心區間查詢函式：依據指定日期抓出當時生效的進價成本
         function getProductCostAtDate(productName, targetDate) {
             const products = JSON.parse(localStorage.getItem('pos_products')) || [];
             const prod = products.find(p => p.name === productName);
@@ -742,15 +849,12 @@
                 return parseFloat(prod.cost) || 0;
             }
 
-            // 依照生效日由新到舊排序
             const sorted = [...prod.costHistory].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
             const checkDate = targetDate || todayStrGlobal;
-            
-            // 尋找「生效日 <= 單據日期」的第一筆紀錄
+
             const matched = sorted.find(h => h.effectiveDate <= checkDate);
             if (matched) return parseFloat(matched.cost) || 0;
 
-            // 若單據日期早於所有紀錄，則回傳最早那筆的成本
             return parseFloat(sorted[sorted.length - 1].cost) || 0;
         }
 
@@ -768,23 +872,23 @@
             const jsonString = JSON.stringify(backupData);
 
             try {
-                const response = await fetch(API_URL, { 
-                    method: 'POST', 
-                    body: jsonString, 
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' } 
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: jsonString,
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
                 });
                 if (!response.ok) throw new Error(`HTTP 錯誤狀態碼: ${response.status}`);
-                
+
                 const result = await response.json();
                 if (result.status === 'success') {
                     alert('☁️ 雲端備份成功！');
                 } else {
                     alert('同步失敗：' + result.message);
                 }
-            } catch (error) { 
-                alert('連線失敗：\n' + error.message); 
-            } finally { 
-                btn.innerText = originalText; btn.disabled = false; 
+            } catch (error) {
+                alert('連線失敗：\n' + error.message);
+            } finally {
+                btn.innerText = originalText; btn.disabled = false;
             }
         }
 
@@ -799,21 +903,21 @@
                 const noCacheUrl = API_URL + "?t=" + new Date().getTime();
                 const response = await fetch(noCacheUrl, { method: 'GET', redirect: 'follow' });
                 if (!response.ok) throw new Error(`HTTP 錯誤狀態碼: ${response.status}`);
-                
+
                 const data = await response.json();
 
                 for (let k in data) {
-                    if(k !== 'status' && k !== 'message') {
+                    if (k !== 'status' && k !== 'message') {
                         localStorage.setItem(k, data[k]);
                     }
                 }
                 migrateProductCostHistory();
-                alert('☁️ 已成功從雲端載入資料！'); 
-                location.reload(); 
-            } catch (error) { 
-                alert('載入失敗：\n' + error.message); 
-            } finally { 
-                btn.innerText = originalText; btn.disabled = false; 
+                alert('☁️ 已成功從雲端載入資料！');
+                location.reload();
+            } catch (error) {
+                alert('載入失敗：\n' + error.message);
+            } finally {
+                btn.innerText = originalText; btn.disabled = false;
             }
         }
 
@@ -828,12 +932,39 @@
                 let eDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
                 start = getLocalDateString(sDate); end = getLocalDateString(eDate);
             }
-            document.getElementById('reportStartDate').value = start; document.getElementById('reportEndDate').value = end; loadPOSReports();
+            document.getElementById('reportStartDate').value = start;
+            document.getElementById('reportEndDate').value = end;
+            loadPOSReports();
+        }
+
+        function setVendorPayCurrentMonth() {
+            let today = new Date();
+            let sDate = new Date(today.getFullYear(), today.getMonth(), 1);
+            let eDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+            document.getElementById('vendorPayStart').value = getLocalDateString(sDate);
+            document.getElementById('vendorPayEnd').value = getLocalDateString(eDate);
+            updateCashflowSystem();
+        }
+
+        function setForecastPrevMonth() {
+            let today = new Date();
+            let sDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            let eDate = new Date(today.getFullYear(), today.getMonth(), 0);
+            document.getElementById('forecastInStart').value = getLocalDateString(sDate);
+            document.getElementById('forecastInEnd').value = getLocalDateString(eDate);
+            updateCashflowSystem();
+        }
+
+        function syncForecastOutFromVendor() {
+            const rawText = document.getElementById('cf-vendor-payable').innerText.replace(/[^0-9]/g, '');
+            document.getElementById('forecastOutAmount').value = parseInt(rawText, 10) || 0;
+            updateCashflowSystem();
         }
 
         function switchTab(tab) {
             ['report', 'cashflow', 'orders', 'import', 'customer', 'product'].forEach(t => {
-                let el = document.getElementById(`tab-${t}`); let btn = document.getElementById(`btn-${t}`);
+                let el = document.getElementById(`tab-${t}`);
+                let btn = document.getElementById(`btn-${t}`);
                 if (el) el.classList.add('hidden');
                 if (btn) btn.className = 'bg-gray-300 text-gray-700 px-4 py-2.5 rounded-lg font-semibold shadow hover:bg-gray-400';
             });
@@ -847,115 +978,425 @@
             }
         }
 
-        function switchSubTab(mode) {
-            document.getElementById('subtab-single').className = mode === 'single' ? 'flex-1 py-1.5 text-sm font-bold rounded bg-white text-blue-600 shadow' : 'flex-1 py-1.5 text-sm font-bold rounded text-gray-600';
-            document.getElementById('subtab-recurring').className = mode === 'recurring' ? 'flex-1 py-1.5 text-sm font-bold rounded bg-white text-blue-600 shadow' : 'flex-1 py-1.5 text-sm font-bold rounded text-gray-600';
-            document.getElementById('single-form').style.display = mode === 'single' ? 'block' : 'none';
-            document.getElementById('recurring-form').style.display = mode === 'recurring' ? 'block' : 'none';
-        }
-
+        // ================= 貨款、銀行入帳與股東分紅 =================
         function saveAndUpdateCashflow() {
-            anchorDate = document.getElementById('anchor-date').value; anchorBank = parseFloat(document.getElementById('anchor-bank').value) || 0; anchorCash = parseFloat(document.getElementById('anchor-cash').value) || 0;
-            localStorage.setItem('cf_single_v11', JSON.stringify(singleItems)); localStorage.setItem('cf_recurring_v11', JSON.stringify(recurringItems));
-            localStorage.setItem('cf_anchor_date_v11', anchorDate); localStorage.setItem('cf_anchor_bank_v11', anchorBank); localStorage.setItem('cf_anchor_cash_v11', anchorCash);
+            anchorDate = document.getElementById('anchor-date').value || todayStrGlobal;
+            anchorBank = parseFloat(document.getElementById('anchor-bank').value) || 0;
+            reserveAmount = parseFloat(document.getElementById('reserve-amount').value) || 0;
+
+            localStorage.setItem('cf_anchor_date_v11', anchorDate);
+            localStorage.setItem('cf_anchor_bank_v11', anchorBank);
+            localStorage.setItem('cf_reserve_v1', reserveAmount);
+            localStorage.setItem('dj_shareholders_v1', JSON.stringify(shareholders));
+            localStorage.setItem('dj_payout_logs_v1', JSON.stringify(payoutLogs));
+            localStorage.setItem('dj_paid_vendor_periods_v1', JSON.stringify(paidVendorPeriods));
+
             updateCashflowSystem();
         }
 
-        function executeTransfer(dir) {
-            if (todayStrGlobal < anchorDate) return alert(`🔒 今日早於基準日，已被鎖定！`);
-            const amount = parseFloat(document.getElementById('transfer-amount').value);
-            if (!amount || amount <= 0) return alert('請輸入有效金額！');
-            if (dir === 'toBank') { if (anchorCash < amount) return alert('零用金餘額不足！'); anchorCash -= amount; anchorBank += amount; singleItems.push({ id: Date.now(), date: todayStrGlobal, name: '內部轉帳 (現金 ➔ 銀行)', type: 'transfer', tag: '資金調度', amt: amount }); } 
-            else { if (anchorBank < amount) return alert('銀行餘額不足！'); anchorBank -= amount; anchorCash += amount; singleItems.push({ id: Date.now(), date: todayStrGlobal, name: '內部轉帳 (銀行 ➔ 現金)', type: 'transfer', tag: '資金調度', amt: amount }); }
-            document.getElementById('anchor-bank').value = anchorBank; document.getElementById('anchor-cash').value = anchorCash; document.getElementById('transfer-amount').value = ''; saveAndUpdateCashflow();
-        }
-
-        function addSingleItem() {
-            const date = document.getElementById('item-date').value; if (date < anchorDate) return alert(`🔒 已經關帳，無法新增此日期！`);
-            const name = document.getElementById('item-name').value; const type = document.getElementById('item-type').value; const tag = document.getElementById('item-tag').value.trim() || '未分類'; const amt = parseFloat(document.getElementById('item-amount').value);
-            if (!date || !name || isNaN(amt)) return alert('請填寫完整資訊');
-            singleItems.push({ id: Date.now(), date, name, type, tag, amt, isRecurringInstance: false }); saveAndUpdateCashflow(); document.getElementById('item-name').value = ''; document.getElementById('item-amount').value = '';
-        }
-
-        function addRecurringItem() {
-            const day = parseInt(document.getElementById('rec-day').value); const name = document.getElementById('rec-name').value; const type = document.getElementById('rec-type').value; const tag = document.getElementById('rec-tag').value.trim() || '未分類'; const amt = parseFloat(document.getElementById('rec-amount').value); const endMonth = document.getElementById('rec-end').value;
-            if (!name || isNaN(amt)) return alert('請填寫完整資訊');
-            recurringItems.push({ id: Date.now(), day, name, type, tag, amt, endMonth }); saveAndUpdateCashflow(); document.getElementById('rec-name').value = ''; document.getElementById('rec-amount').value = '';
-        }
-
-        function deleteCashflowItem(id, isRec, itemDate) {
-            if (isRec) recurringItems = recurringItems.filter(i => i.id !== id);
-            else { if (itemDate && itemDate < anchorDate) return alert(`🔒 該筆紀錄已關帳鎖定，無法刪除！`); singleItems = singleItems.filter(i => i.id !== id); }
-            saveAndUpdateCashflow();
-        }
-
         function updateCashflowSystem() {
-            let rawItems = [...singleItems]; let today = new Date();
-            recurringItems.forEach(def => {
-                let tempDate = new Date(today.getFullYear(), today.getMonth() - 12, def.day);
-                for(let i=0; i < 48; i++) {
-                    let instDate = new Date(tempDate); instDate.setMonth(tempDate.getMonth() + i); let instStr = getLocalDateString(instDate);
-                    if (def.endMonth && instStr.substring(0, 7) > def.endMonth) continue;
-                    rawItems.push({ id: def.id, date: instStr, name: def.name, type: def.type, tag: def.tag, amt: def.amt, isRecurringInstance: true });
+            const orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            const products = JSON.parse(localStorage.getItem('pos_products')) || [];
+
+            let clearedCount = 0;
+            let unpaidAmount = 0;
+            let unpaidCount = 0;
+
+            const fcStart = document.getElementById('forecastInStart')?.value || '';
+            const fcEnd = document.getElementById('forecastInEnd')?.value || '';
+            let forecastInAmount = 0;
+            let forecastInCount = 0;
+
+            orders.forEach(o => {
+                if (o.isCleared) {
+                    clearedCount++;
+                } else {
+                    unpaidCount++;
+                    unpaidAmount += (o.totalAmount || 0);
+
+                    if ((!fcStart || o.saleDate >= fcStart) && (!fcEnd || o.saleDate <= fcEnd)) {
+                        forecastInAmount += (o.totalAmount || 0);
+                        forecastInCount++;
+                    }
                 }
             });
 
-            let uniqueTags = [...new Set(singleItems.map(i => i.tag).concat(recurringItems.map(r => r.tag)))].filter(t => t);
-            const filterSelect = document.getElementById('filter-tag'); const activeTag = filterSelect.value;
-            filterSelect.innerHTML = '<option value="all">顯示全部</option>';
-            uniqueTags.forEach(t => { let opt = document.createElement('option'); opt.value = t; opt.innerText = `專案：${t}`; if (t === activeTag) opt.selected = true; filterSelect.appendChild(opt); });
-
-            let displayItems = activeTag !== 'all' ? rawItems.filter(i => i.tag === activeTag) : rawItems;
-            displayItems.sort((a, b) => new Date(a.date) - new Date(b.date));
-
-            let baseBal = activeTag === 'all' ? (anchorBank + anchorCash) : 0; let netBeforeAnchor = 0;
-            if (activeTag === 'all') displayItems.forEach(i => { if (i.date < anchorDate && i.type !== 'transfer') netBeforeAnchor += (i.type === 'income' ? i.amt : -i.amt); });
-
-            let dawnBal = baseBal - netBeforeAnchor; let currBal = dawnBal;
-            displayItems.forEach(i => { if (i.type !== 'transfer') currBal += (i.type === 'income' ? i.amt : -i.amt); i.runningBalance = currBal; });
-
-            let todayBal = dawnBal;
-            for(let i=0; i<displayItems.length; i++) { if (displayItems[i].date <= todayStrGlobal) todayBal = displayItems[i].runningBalance; else break; }
-            document.getElementById('today-total-display').innerText = todayBal.toLocaleString(); renderUpcomingAlert(displayItems);
-
-            const tbody = document.getElementById('timeline-body'); tbody.innerHTML = '';
-            const labels = ['初始基準']; const data = [dawnBal];
-
-            displayItems.forEach(i => {
-                if (i.date < todayStrGlobal) return;
-                const isInc = i.type === 'income'; const isTrans = i.type === 'transfer'; const isClosed = i.date < anchorDate;
-                let row = document.createElement('tr'); row.className = "border-b hover:bg-gray-50";
-                row.innerHTML = `<td class="p-2">${i.date}</td><td class="p-2 font-medium">${i.name} ${i.tag !== '未分類' ? `<span class="project-tag">${i.tag}</span>` : ''}</td><td class="p-2"><span class="type-tag ${isTrans ? 'tag-transfer' : (isInc ? 'tag-income' : 'tag-expense')}">${isTrans ? '調度' : (isInc ? '收入' : '支出')}</span></td><td class="p-2 ${isInc ? 'amt-in' : 'amt-out'}">${isInc ? '+' : '-'} $${i.amt.toLocaleString()}</td><td class="p-2 balance-cell">$${i.runningBalance.toLocaleString()}</td><td class="p-2 text-center">${isClosed ? '<span class="text-xs text-gray-400 font-bold">🔒 已關帳</span>' : `<button onclick="deleteCashflowItem(${i.id}, ${i.isRecurringInstance}, '${i.date}')" class="text-red-500 hover:underline text-xs">刪除</button>`}</td>`;
-                tbody.appendChild(row); labels.push(i.date.slice(5)); data.push(i.runningBalance);
+            // 銀行餘額直接以「銀行確認餘額」為起點，扣掉基準日後新登記的分紅與貨款出帳
+            let payoutNetAfterAnchor = 0;
+            payoutLogs.forEach(log => {
+                if (log.date >= anchorDate) {
+                    payoutNetAfterAnchor += (log.amount || 0);
+                }
             });
 
-            const ctx = document.getElementById('balanceChart').getContext('2d');
-            if (lineChartInstance) lineChartInstance.destroy();
-            lineChartInstance = new Chart(ctx, { type: 'line', data: { labels: labels, datasets: [{ label: '預估餘額', data: data, borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.05)', fill: true, stepped: true }] }, options: { responsive: true, maintainAspectRatio: false } });
+            const currentBankBalance = anchorBank - payoutNetAfterAnchor;
+
+            // 預計入帳與下期貨款試算
+            const forecastOut = parseFloat(document.getElementById('forecastOutAmount')?.value) || 0;
+            const totalAvailable = currentBankBalance + forecastInAmount;
+            const netAfterPay = totalAvailable - forecastOut;
+
+            if (document.getElementById('fc-expected-in')) {
+                document.getElementById('fc-expected-in').innerText = `NT$ ${Math.round(forecastInAmount).toLocaleString()}`;
+                document.getElementById('fc-expected-count').innerText = `共 ${forecastInCount} 筆未沖帳發票`;
+                document.getElementById('fc-total-available').innerText = `NT$ ${Math.round(totalAvailable).toLocaleString()}`;
+
+                const netEl = document.getElementById('fc-net-after-pay');
+                const statusEl = document.getElementById('fc-status-text');
+                if (netAfterPay >= 0) {
+                    netEl.className = 'text-lg font-extrabold text-emerald-700';
+                    netEl.innerText = `NT$ ${Math.round(netAfterPay).toLocaleString()}`;
+                    statusEl.className = 'text-[11px] font-bold text-emerald-700 block mt-0.5';
+                    statusEl.innerText = '✅ 入帳後足夠支付此筆貨款';
+                } else {
+                    netEl.className = 'text-lg font-extrabold text-rose-700';
+                    netEl.innerText = `差 NT$ ${Math.abs(Math.round(netAfterPay)).toLocaleString()}`;
+                    statusEl.className = 'text-[11px] font-bold text-rose-700 block mt-0.5';
+                    statusEl.innerText = '⚠️ 預估資金尚有缺口';
+                }
+            }
+
+            const vStart = document.getElementById('vendorPayStart').value;
+            const vEnd = document.getElementById('vendorPayEnd').value;
+            let vendorMap = {};
+            let totalVendorNoTax = 0;
+
+            orders.forEach(o => {
+                let dDate = o.deliveryDate || o.saleDate;
+                if ((!vStart || dDate >= vStart) && (!vEnd || dDate <= vEnd)) {
+                    if (o.items && Array.isArray(o.items)) {
+                        o.items.forEach(it => {
+                            let prod = products.find(p => p.name === it.name);
+                            let periodCost = getProductCostAtDate(it.name, dDate);
+                            let key = `${it.name}__${periodCost}`;
+                            if (!vendorMap[key]) {
+                                vendorMap[key] = {
+                                    name: it.name,
+                                    unit: it.unit || (prod ? prod.unit : '只'),
+                                    cost: periodCost,
+                                    qty: 0,
+                                    subtotal: 0
+                                };
+                            }
+                            let sub = (it.qty || 0) * periodCost;
+                            vendorMap[key].qty += (it.qty || 0);
+                            vendorMap[key].subtotal += sub;
+                            totalVendorNoTax += sub;
+                        });
+                    }
+                }
+            });
+
+            const vendorRows = Object.values(vendorMap);
+            const vTb = document.getElementById('cf-vendor-table-body');
+            if (vendorRows.length === 0) {
+                vTb.innerHTML = `<tr><td colspan="5" class="p-3 text-center text-gray-400">此區間無出貨貨款明細</td></tr>`;
+            } else {
+                vTb.innerHTML = vendorRows.map(r => `
+                    <tr class="border-b text-xs">
+                        <td class="p-2 font-semibold">${r.name}</td>
+                        <td class="p-2 text-center font-bold text-blue-700">${r.qty.toLocaleString()}</td>
+                        <td class="p-2 text-center">${r.unit}</td>
+                        <td class="p-2 text-right">$${r.cost.toLocaleString()}</td>
+                        <td class="p-2 text-right font-bold text-rose-700">NT$ ${Math.round(r.subtotal).toLocaleString()}</td>
+                    </tr>
+                `).join('');
+            }
+
+            const periodKey = `${vStart}~${vEnd}`;
+            const isPeriodPaid = paidVendorPeriods.includes(periodKey);
+            document.getElementById('cf-vendor-paid-badge').innerText = isPeriodPaid
+                ? `狀態：已登記付款 (${periodKey})`
+                : `狀態：尚未登記付款 (${periodKey})`;
+
+            const effectivePayableDeduction = isPeriodPaid ? 0 : Math.round(totalVendorNoTax);
+            const rawDistributable = currentBankBalance - effectivePayableDeduction - reserveAmount;
+            const distributable = Math.max(0, Math.round(rawDistributable));
+            const shCount = shareholders.length;
+            suggestedDividendPerPerson = (shCount > 0 && distributable > 0) ? Math.floor(distributable / shCount) : 0;
+
+            document.getElementById('cf-bank-balance').innerText = `NT$ ${Math.round(currentBankBalance).toLocaleString()}`;
+            document.getElementById('cf-cleared-count').innerText = `已沖帳發票：${clearedCount} 筆`;
+            document.getElementById('cf-unpaid-receivable').innerText = `NT$ ${Math.round(unpaidAmount).toLocaleString()}`;
+            document.getElementById('cf-unpaid-count').innerText = `待沖帳發票：${unpaidCount} 筆（僅供參考）`;
+            document.getElementById('cf-vendor-payable').innerText = `NT$ ${Math.round(totalVendorNoTax).toLocaleString()}`;
+            document.getElementById('cf-distributable').innerText = rawDistributable < 0
+                ? `NT$ 0`
+                : `NT$ ${distributable.toLocaleString()}`;
+            document.getElementById('cf-per-share-hint').innerText = rawDistributable < 0
+                ? `目前餘額不足分配`
+                : (shCount > 0
+                    ? `建議每人上限：NT$ ${suggestedDividendPerPerson.toLocaleString()} (${shCount} 人)`
+                    : `尚未新增成員`);
+
+            renderShareholderTable();
+            renderIndividualDividendInputs();
+            renderPayoutLogs();
         }
 
-        function renderUpcomingAlert(items) {
-            let nextWeek = new Date(); nextWeek.setDate(nextWeek.getDate() + 7); let nextWeekStr = getLocalDateString(nextWeek);
-            let total = 0, list = [];
-            items.forEach(i => { if (i.date >= todayStrGlobal && i.date <= nextWeekStr && i.type === 'expense') { total += i.amt; list.push(`[${i.date.slice(5)}] ${i.name}: $${i.amt.toLocaleString()}`); } });
-            const alertDiv = document.getElementById('upcoming-alert');
-            if (total > 0) { alertDiv.classList.remove('hidden'); alertDiv.innerHTML = `<strong>⚠️ 近 7 日預警與待繳：</strong> 接下來 7 天內，總計有 <span class="text-red-600 font-bold text-lg">$${total.toLocaleString()}</span> 元待繳項目。<br><span class="text-xs text-gray-600 mt-1 block"><strong>明細：</strong> ${list.join(' ｜ ')}</span>`; } 
-            else alertDiv.classList.add('hidden');
+        function recordVendorPayment() {
+            const vStart = document.getElementById('vendorPayStart').value;
+            const vEnd = document.getElementById('vendorPayEnd').value;
+            if (!vStart || !vEnd) return alert('請先選擇貨款結算起迄日期！');
+
+            const orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            let amount = 0;
+
+            orders.forEach(o => {
+                let dDate = o.deliveryDate || o.saleDate;
+                if (dDate >= vStart && dDate <= vEnd && Array.isArray(o.items)) {
+                    o.items.forEach(it => {
+                        let periodCost = getProductCostAtDate(it.name, dDate);
+                        amount += (it.qty || 0) * periodCost;
+                    });
+                }
+            });
+
+            amount = Math.round(amount);
+            if (amount <= 0) return alert('此區間應付貨款為 0，無需登記付款。');
+
+            const periodKey = `${vStart}~${vEnd}`;
+            if (paidVendorPeriods.includes(periodKey)) {
+                return alert(`「${periodKey}」已經登記過貨款付款了。`);
+            }
+
+            if (!confirm(`確定要登記【${vStart} ~ ${vEnd}】貨款已付 NT$ ${amount.toLocaleString()} 嗎？\n這會從銀行餘額中扣除該筆金額。`)) return;
+
+            paidVendorPeriods.push(periodKey);
+            payoutLogs.push({
+                id: Date.now() + Math.random(),
+                date: todayStrGlobal,
+                type: 'vendor',
+                periodKey,
+                name: `貨款付款 (${vStart} ~ ${vEnd})`,
+                amount
+            });
+
+            saveAndUpdateCashflow();
+            alert('✅ 已登記貨款付款並更新銀行餘額！');
         }
 
-        function calculateIncomeDate(saleDateStr) {
-            if (!saleDateStr) return ''; let parts = saleDateStr.split('-'); let targetDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 20);
-            if (parseInt(parts[2], 10) <= 25) targetDate.setMonth(targetDate.getMonth() + 1); else targetDate.setMonth(targetDate.getMonth() + 2);
-            return getLocalDateString(targetDate);
+        function addOrUpdateShareholder() {
+            const name = document.getElementById('sh-name').value.trim();
+            const rawInvest = document.getElementById('sh-invest').value.trim();
+            const invest = rawInvest === '' ? 0 : parseFloat(rawInvest);
+            const role = document.getElementById('sh-role').value.trim();
+
+            if (!name) return alert('請輸入姓名！');
+            if (isNaN(invest) || invest < 0) return alert('投資金額不能為負數！');
+
+            const existing = shareholders.find(s => s.name === name);
+            if (existing) {
+                existing.invested = (existing.invested || 0) + invest;
+                if (role) existing.role = role;
+            } else {
+                shareholders.push({
+                    id: Date.now() + Math.random(),
+                    name,
+                    role,
+                    invested: invest,
+                    dividends: 0
+                });
+            }
+
+            document.getElementById('sh-name').value = '';
+            document.getElementById('sh-invest').value = '';
+            document.getElementById('sh-role').value = '';
+            saveAndUpdateCashflow();
         }
 
+        function deleteShareholder(id) {
+            if (!confirm('確定要移除這位成員資料嗎？')) return;
+            shareholders = shareholders.filter(s => s.id !== id);
+            saveAndUpdateCashflow();
+        }
+
+        function renderIndividualDividendInputs() {
+            const container = document.getElementById('div-individual-inputs');
+            if (!container) return;
+
+            if (shareholders.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-500">請先在左側新增成員，即可個別填寫分紅金額。</p>`;
+                document.getElementById('div-batch-total').innerText = '0';
+                return;
+            }
+
+            const prevValues = {};
+            container.querySelectorAll('.div-person-input').forEach(inp => {
+                prevValues[inp.dataset.shId] = inp.value;
+            });
+
+            container.innerHTML = shareholders.map(s => {
+                const val = prevValues[s.id] !== undefined ? prevValues[s.id] : '';
+                const roleBadge = s.role ? `<span class="text-[10px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded ml-1">${s.role}</span>` : '';
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded border">
+                        <span class="text-xs font-bold text-gray-800 truncate">${s.name}${roleBadge}</span>
+                        <div class="flex items-center gap-1">
+                            <span class="text-xs text-gray-400">NT$</span>
+                            <input type="number" data-sh-id="${s.id}" value="${val}" placeholder="0" min="0" step="1"
+                                oninput="updateDividendBatchTotal()"
+                                class="div-person-input w-28 border rounded px-2 py-1 text-right text-sm font-bold text-emerald-800 bg-emerald-50/40">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateDividendBatchTotal();
+        }
+
+        function updateDividendBatchTotal() {
+            let total = 0;
+            document.querySelectorAll('.div-person-input').forEach(inp => {
+                const v = parseFloat(inp.value);
+                if (!isNaN(v) && v > 0) total += v;
+            });
+            document.getElementById('div-batch-total').innerText = Math.round(total).toLocaleString();
+        }
+
+        function fillSuggestedDividend() {
+            document.querySelectorAll('.div-person-input').forEach(inp => {
+                inp.value = suggestedDividendPerPerson > 0 ? suggestedDividendPerPerson : 0;
+            });
+            updateDividendBatchTotal();
+        }
+
+        function distributeDividend() {
+            if (shareholders.length === 0) return alert('請先新增至少一位成員！');
+            const divDate = document.getElementById('div-date').value || todayStrGlobal;
+
+            const payouts = [];
+            let totalDiv = 0;
+
+            document.querySelectorAll('.div-person-input').forEach(inp => {
+                const shId = inp.dataset.shId;
+                const amt = parseFloat(inp.value);
+                if (!isNaN(amt) && amt > 0) {
+                    const sh = shareholders.find(s => String(s.id) === String(shId));
+                    if (sh) {
+                        const rounded = Math.round(amt);
+                        payouts.push({ id: sh.id, name: sh.name, amount: rounded });
+                        totalDiv += rounded;
+                    }
+                }
+            });
+
+            if (payouts.length === 0 || totalDiv <= 0) {
+                return alert('請至少填寫一位本期實領的分紅金額（未領取的人可填 0 或留空）！');
+            }
+
+            const detailText = payouts.map(p => `${p.name}：NT$ ${p.amount.toLocaleString()}`).join('\n');
+            if (!confirm(`確定於 ${divDate} 發放以下分紅（合計 NT$ ${totalDiv.toLocaleString()}）嗎？\n\n${detailText}`)) return;
+
+            payouts.forEach(p => {
+                const sh = shareholders.find(s => String(s.id) === String(p.id));
+                if (sh) sh.dividends = (sh.dividends || 0) + p.amount;
+            });
+
+            const summaryNames = payouts.map(p => `${p.name} $${p.amount.toLocaleString()}`).join('、');
+            payoutLogs.push({
+                id: Date.now() + Math.random(),
+                date: divDate,
+                type: 'dividend',
+                payouts,
+                name: `分紅發放 (${summaryNames})`,
+                amount: totalDiv
+            });
+
+            document.querySelectorAll('.div-person-input').forEach(inp => inp.value = '');
+            saveAndUpdateCashflow();
+            alert('✅ 已完成分紅登記！未領取成員維持原金額，零頭自動留存於銀行餘額。');
+        }
+
+        function renderShareholderTable() {
+            const tb = document.getElementById('shareholder-table-body');
+            const totalInvest = shareholders.reduce((sum, s) => sum + (s.invested || 0), 0);
+            const totalDiv = shareholders.reduce((sum, s) => sum + (s.dividends || 0), 0);
+
+            document.getElementById('sh-count').innerText = shareholders.length;
+            document.getElementById('sh-total-invest').innerText = Math.round(totalInvest).toLocaleString();
+            document.getElementById('sh-total-div').innerText = Math.round(totalDiv).toLocaleString();
+
+            if (shareholders.length === 0) {
+                tb.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-gray-400">尚未新增成員出資或分紅紀錄</td></tr>`;
+                return;
+            }
+
+            tb.innerHTML = shareholders.map(s => {
+                const inv = s.invested || 0;
+                const div = s.dividends || 0;
+                const ratio = totalInvest > 0 ? `${((inv / totalInvest) * 100).toFixed(1)}%` : '—';
+                const payback = inv > 0 ? `${((div / inv) * 100).toFixed(1)}%` : '<span class="text-gray-400 text-xs">無出資</span>';
+                const roleText = s.role ? `<span class="text-xs text-gray-500 font-normal ml-1.5">(${s.role})</span>` : '';
+                return `
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-2.5 font-bold text-gray-800">${s.name}${roleText}</td>
+                        <td class="p-2.5 text-right font-semibold text-blue-800">NT$ ${Math.round(inv).toLocaleString()}</td>
+                        <td class="p-2.5 text-center">${ratio}</td>
+                        <td class="p-2.5 text-right font-bold text-emerald-700">NT$ ${Math.round(div).toLocaleString()}</td>
+                        <td class="p-2.5 text-center font-bold text-indigo-700">${payback}</td>
+                        <td class="p-2.5 text-center">
+                            <button onclick="deleteShareholder(${s.id})" class="text-red-500 hover:underline text-xs">刪除</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function deletePayoutLog(id) {
+            if (!confirm('確定要刪除這筆出帳紀錄嗎？（若是分紅紀錄，會一併扣回對應成員的累計已領分紅）')) return;
+            const target = payoutLogs.find(l => l.id === id);
+            if (!target) return;
+
+            if (target.type === 'dividend') {
+                if (Array.isArray(target.payouts)) {
+                    target.payouts.forEach(p => {
+                        const sh = shareholders.find(s => String(s.id) === String(p.id) || s.name === p.name);
+                        if (sh) sh.dividends = Math.max(0, (sh.dividends || 0) - (p.amount || 0));
+                    });
+                } else if (target.perPerson) {
+                    shareholders.forEach(s => {
+                        s.dividends = Math.max(0, (s.dividends || 0) - target.perPerson);
+                    });
+                }
+            }
+            if (target.type === 'vendor' && target.periodKey) {
+                paidVendorPeriods = paidVendorPeriods.filter(k => k !== target.periodKey);
+            }
+
+            payoutLogs = payoutLogs.filter(l => l.id !== id);
+            saveAndUpdateCashflow();
+        }
+
+        function renderPayoutLogs() {
+            const tb = document.getElementById('payout-log-body');
+            const sorted = [...payoutLogs].sort((a, b) => b.date.localeCompare(a.date));
+            if (sorted.length === 0) {
+                tb.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-gray-400">尚無分紅或貨款出帳紀錄</td></tr>`;
+                return;
+            }
+            tb.innerHTML = sorted.map(l => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-2">${l.date}</td>
+                    <td class="p-2 font-medium">${l.name}</td>
+                    <td class="p-2 text-right font-bold text-red-600">- NT$ ${Math.round(l.amount).toLocaleString()}</td>
+                    <td class="p-2 text-center"><button onclick="deletePayoutLog(${l.id})" class="text-red-500 hover:underline">刪除</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // ================= 電子發票轉入與沖帳 =================
         function importInvoiceExcel() {
-            const fileInput = document.getElementById('excelFile'); if (!fileInput || fileInput.files.length === 0) return alert('請選擇 Excel 檔案！');
+            const fileInput = document.getElementById('excelFile');
+            if (!fileInput || fileInput.files.length === 0) return alert('請選擇 Excel 檔案！');
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const data = new Uint8Array(e.target.result); const workbook = XLSX.read(data, { type: 'array' }); const jsonRows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
-                    let invoicesMap = {}; let currentInvoiceNumber = '';
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const jsonRows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+                    let invoicesMap = {};
+                    let currentInvoiceNumber = '';
 
                     jsonRows.forEach(row => {
                         let invKey = Object.keys(row).find(k => k.replace(/\s+/g, '').includes('發票號碼'));
@@ -966,24 +1407,37 @@
                             let buyerKey = Object.keys(row).find(k => k.replace(/\s+/g, '').includes('買方名稱') || k.replace(/\s+/g, '').includes('客戶名稱'));
                             let dateKey = Object.keys(row).find(k => k.replace(/\s+/g, '').includes('發票日期') || k.replace(/\s+/g, '').includes('日期'));
                             let parsedDate = dateKey ? String(row[dateKey]).slice(0, 10).replace(/\//g, '-') : todayStrGlobal;
-                            invoicesMap[currentInvoiceNumber] = { invoiceNumber: currentInvoiceNumber, storeName: buyerKey ? String(row[buyerKey]).trim() : '未知客戶', saleDate: parsedDate, deliveryDate: parsedDate, items: [] };
+                            invoicesMap[currentInvoiceNumber] = {
+                                invoiceNumber: currentInvoiceNumber,
+                                storeName: buyerKey ? String(row[buyerKey]).trim() : '未知分店',
+                                saleDate: parsedDate,
+                                deliveryDate: parsedDate,
+                                items: []
+                            };
                         }
 
                         let nameKey = Object.keys(row).find(k => k.replace(/\s+/g, '').includes('品名'));
                         let qtyKey = Object.keys(row).find(k => k.replace(/\s+/g, '').includes('數量'));
                         let subKey = Object.keys(row).find(k => k.replace(/\s+/g, '').includes('小計'));
-                        let name = nameKey ? String(row[nameKey]).trim() : ''; let qty = qtyKey ? parseFloat(row[qtyKey]) || 1 : 1; let subtotal = subKey ? parseFloat(row[subKey]) || 0 : 0;
+                        let name = nameKey ? String(row[nameKey]).trim() : '';
+                        let qty = qtyKey ? parseFloat(row[qtyKey]) || 1 : 1;
+                        let subtotal = subKey ? parseFloat(row[subKey]) || 0 : 0;
                         if (name) invoicesMap[currentInvoiceNumber].items.push({ name, qty, subtotal });
                     });
 
-                    let orders = JSON.parse(localStorage.getItem('pos_orders')) || []; let customers = JSON.parse(localStorage.getItem('pos_customers')) || []; let products = JSON.parse(localStorage.getItem('pos_products')) || [];
+                    let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+                    let customers = JSON.parse(localStorage.getItem('pos_customers')) || [];
+                    let products = JSON.parse(localStorage.getItem('pos_products')) || [];
                     let defaultCategory = (JSON.parse(localStorage.getItem('pos_categories')) || ['其他'])[0] || '其他';
-                    let importCount = 0; let newProductsAdded = []; 
+                    let importCount = 0;
+                    let newProductsAdded = [];
 
                     for (let invNum in invoicesMap) {
                         let inv = invoicesMap[invNum];
                         if (orders.some(o => o.invoiceNumber === inv.invoiceNumber)) continue;
-                        if (!customers.some(c => c.name === inv.storeName)) customers.push({ name: inv.storeName, code: '', group: inv.storeName, taxId: '', phone: '', address: '' });
+                        if (!customers.some(c => c.name === inv.storeName)) {
+                            customers.push({ name: inv.storeName, code: '', group: inv.storeName, taxId: '', phone: '', address: '' });
+                        }
 
                         let subTotalNoTax = 0, totalCost = 0, orderItems = [];
                         let targetDate = inv.deliveryDate || inv.saleDate;
@@ -995,7 +1449,6 @@
                                 products.push(prod);
                                 localStorage.setItem('pos_products', JSON.stringify(products));
                             }
-                            // 依據該筆單據的出貨日查詢對應區間成本
                             let cost = getProductCostAtDate(it.name, targetDate);
                             if (cost === 0 && !newProductsAdded.includes(it.name)) {
                                 newProductsAdded.push(it.name);
@@ -1003,65 +1456,81 @@
 
                             let subCost = it.qty * cost;
                             orderItems.push({ name: it.name, qty: it.qty, unit: prod.unit, price: it.subtotal / it.qty, cost, subtotal: it.subtotal, subCost });
-                            subTotalNoTax += it.subtotal; totalCost += subCost;
+                            subTotalNoTax += it.subtotal;
+                            totalCost += subCost;
                         });
 
-                        let taxAmount = Math.round(subTotalNoTax * 0.05); let totalAmount = Math.round(subTotalNoTax + taxAmount);
-                        let expectedIncomeDate = calculateIncomeDate(inv.saleDate);
+                        let taxAmount = Math.round(subTotalNoTax * 0.05);
+                        let totalAmount = Math.round(subTotalNoTax + taxAmount);
 
-                        orders.push({ id: Date.now() + Math.random(), invoiceNumber: inv.invoiceNumber, saleDate: inv.saleDate, deliveryDate: inv.deliveryDate, expectedIncomeDate, storeName: inv.storeName, items: orderItems, subTotalNoTax, taxAmount, totalAmount, totalProfit: subTotalNoTax - totalCost, isCleared: false, isPrinted: false, isBilled: false });
-                        singleItems.push({ id: Date.now() + Math.random(), date: expectedIncomeDate, name: `[發票入帳] ${inv.storeName} (${inv.invoiceNumber})`, type: 'income', tag: '銷貨收入', amt: totalAmount, invoiceNumber: inv.invoiceNumber, isCleared: false });
+                        orders.push({
+                            id: Date.now() + Math.random(),
+                            invoiceNumber: inv.invoiceNumber,
+                            saleDate: inv.saleDate,
+                            deliveryDate: inv.deliveryDate,
+                            storeName: inv.storeName,
+                            items: orderItems,
+                            subTotalNoTax,
+                            taxAmount,
+                            totalAmount,
+                            totalProfit: subTotalNoTax - totalCost,
+                            isCleared: false,
+                            isPrinted: false,
+                            isBilled: false,
+                            billingMonth: ''
+                        });
                         importCount++;
                     }
 
-                    localStorage.setItem('pos_customers', JSON.stringify(customers)); localStorage.setItem('pos_products', JSON.stringify(products)); localStorage.setItem('pos_orders', JSON.stringify(orders));
-                    saveAndUpdateCashflow(); renderProductTable();
+                    localStorage.setItem('pos_customers', JSON.stringify(customers));
+                    localStorage.setItem('pos_products', JSON.stringify(products));
+                    localStorage.setItem('pos_orders', JSON.stringify(orders));
+                    renderProductTable();
+                    updateCashflowSystem();
 
                     if (newProductsAdded.length > 0) {
-                        alert(`成功轉入 ${importCount} 張發票！\n\n⚠️ 發現 ${newProductsAdded.length} 項全新或「未填成本」的商品。\n請記得補填未稅進價成本與生效日期！`); switchTab('product');
+                        alert(`成功轉入 ${importCount} 張發票！\n\n⚠️ 發現 ${newProductsAdded.length} 項全新或「未填成本」的商品。\n請記得補填未稅進價成本與生效日期！`);
+                        switchTab('product');
                         let firstNew = products.find(p => p.name === newProductsAdded[0]);
-                        if (firstNew) { 
-                            document.getElementById('pName').value = firstNew.name; 
-                            document.getElementById('pCategory').value = firstNew.category; 
-                            document.getElementById('pCode').value = ''; 
-                            document.getElementById('pUnit').value = firstNew.unit || '只'; 
-                            document.getElementById('pCost').value = ''; 
+                        if (firstNew) {
+                            document.getElementById('pName').value = firstNew.name;
+                            document.getElementById('pCategory').value = firstNew.category;
+                            document.getElementById('pCode').value = '';
+                            document.getElementById('pUnit').value = firstNew.unit || '只';
+                            document.getElementById('pCost').value = '';
                             document.getElementById('pEffectiveDate').value = '2026-01-01';
-                            document.getElementById('pCost').focus(); 
+                            document.getElementById('pCost').focus();
                         }
-                    } else { alert(`成功轉入 ${importCount} 張發票！`); switchTab('report'); }
-                } catch (err) { alert('解析 Excel 失敗：' + err.message); }
+                    } else {
+                        alert(`成功轉入 ${importCount} 張發票！`);
+                        switchTab('orders');
+                    }
+                } catch (err) {
+                    alert('解析 Excel 失敗：' + err.message);
+                }
             };
             reader.readAsArrayBuffer(fileInput.files[0]);
         }
 
         function deleteOrder(invNum) {
-            if (!confirm(`確定要徹底刪除發票 ${invNum} 嗎？\n⚠️ 注意：這將會同步刪除該筆單據對應的「預計現金流」紀錄！\n(刪除後無法復原)`)) return;
-            
+            if (!confirm(`確定要徹底刪除發票 ${invNum} 嗎？(刪除後無法復原)`)) return;
             let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
             orders = orders.filter(o => o.invoiceNumber !== invNum);
             localStorage.setItem('pos_orders', JSON.stringify(orders));
-
-            let singleItemsArr = JSON.parse(localStorage.getItem('cf_single_v11')) || [];
-            singleItemsArr = singleItemsArr.filter(item => item.invoiceNumber !== invNum);
-            singleItems = singleItemsArr; 
-            localStorage.setItem('cf_single_v11', JSON.stringify(singleItems));
-
             updateCashflowSystem();
             loadPOSReports();
-            alert('🗑️ 刪除成功！資金預估表已同步更新。');
+            alert('🗑️ 刪除成功！');
         }
 
-        function openRecalcModal() { 
-            document.getElementById('recalcStart').value = document.getElementById('reportStartDate').value; 
-            document.getElementById('recalcEnd').value = document.getElementById('reportEndDate').value; 
-            document.getElementById('recalcProfitModal').classList.remove('hidden'); 
+        function openRecalcModal() {
+            document.getElementById('recalcStart').value = document.getElementById('reportStartDate').value;
+            document.getElementById('recalcEnd').value = document.getElementById('reportEndDate').value;
+            document.getElementById('recalcProfitModal').classList.remove('hidden');
         }
-        function closeRecalcModal() { 
-            document.getElementById('recalcProfitModal').classList.add('hidden'); 
+        function closeRecalcModal() {
+            document.getElementById('recalcProfitModal').classList.add('hidden');
         }
 
-        // 🔄 升級版：依據發票各自出貨日，套用歷史區間成本進行校正
         function confirmRecalculateProfits() {
             const start = document.getElementById('recalcStart').value;
             const end = document.getElementById('recalcEnd').value;
@@ -1069,7 +1538,7 @@
 
             if (!confirm(`確定要將【${start}】至【${end}】期間的所有發票單據，\n依據各自「出貨日」對應的歷史進價區間來重新計算毛利嗎？`)) return;
 
-            let orders = JSON.parse(localStorage.getItem('pos_orders')) || []; 
+            let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
             let updatedCount = 0;
 
             orders.forEach(order => {
@@ -1079,76 +1548,101 @@
                     let orderNeedsUpdate = false;
 
                     if (order.items) {
-                        order.items.forEach(item => { 
+                        order.items.forEach(item => {
                             let correctCost = getProductCostAtDate(item.name, targetDate);
                             if (item.cost !== correctCost) {
-                                item.cost = correctCost; 
-                                item.subCost = item.qty * correctCost; 
+                                item.cost = correctCost;
+                                item.subCost = item.qty * correctCost;
                                 orderNeedsUpdate = true;
                             }
-                            newTotalCost += (item.subCost || 0); 
+                            newTotalCost += (item.subCost || 0);
                         });
                         if (orderNeedsUpdate) {
-                            order.totalProfit = (order.subTotalNoTax || 0) - newTotalCost; 
+                            order.totalProfit = (order.subTotalNoTax || 0) - newTotalCost;
                             updatedCount++;
                         }
                     }
                 }
             });
 
-            if (updatedCount > 0) { 
-                localStorage.setItem('pos_orders', JSON.stringify(orders)); 
-                loadPOSReports(); 
-                alert(`✅ 成功依據區間進價校正了 ${updatedCount} 筆發票單據的毛利！`); 
+            if (updatedCount > 0) {
+                localStorage.setItem('pos_orders', JSON.stringify(orders));
+                loadPOSReports();
+                alert(`✅ 成功依據區間進價校正了 ${updatedCount} 筆發票單據的毛利！`);
             } else {
                 alert(`該區間內的單據皆已符合當時的區間進價，無需變動。`);
             }
             closeRecalcModal();
         }
 
-        function extendInvoiceDate(invNum) {
-            let orders = JSON.parse(localStorage.getItem('pos_orders')) || []; let order = orders.find(o => o.invoiceNumber === invNum); if (!order) return;
-            let currentExpected = order.expectedIncomeDate || "";
-            let newDate = prompt(`【發票 ${invNum}】\n這筆帳目前的預計收款日為：${currentExpected}\n請輸入客戶展延後的「新預計入帳日期」 (格式 YYYY-MM-DD)：`, currentExpected);
-            if (!newDate || newDate.trim() === currentExpected) return;
-            order.expectedIncomeDate = newDate.trim();
-            let singleItemsArr = JSON.parse(localStorage.getItem('cf_single_v11')) || []; let itemUpdated = false;
-            singleItemsArr.forEach(item => { if (item.invoiceNumber === invNum) { item.date = order.expectedIncomeDate; itemUpdated = true; } });
-            localStorage.setItem('pos_orders', JSON.stringify(orders));
-            if (itemUpdated) { singleItems = singleItemsArr; localStorage.setItem('cf_single_v11', JSON.stringify(singleItems)); updateCashflowSystem(); }
-            loadPOSReports(); alert('📅 展延成功！現金水位圖表已自動推延。');
-        }
-
         function clearInvoice(invNum) {
-            let orders = JSON.parse(localStorage.getItem('pos_orders')) || []; let order = orders.find(o => o.invoiceNumber === invNum); if (!order) return;
+            let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            let order = orders.find(o => o.invoiceNumber === invNum);
+            if (!order) return;
             if (order.isCleared) {
-                if (!confirm(`確定要取消沖帳狀態嗎？`)) return; order.isCleared = false; delete order.clearedDate;
+                if (!confirm(`確定要取消沖帳狀態嗎？`)) return;
+                order.isCleared = false;
+                delete order.clearedDate;
             } else {
-                let actualDate = prompt(`請輸入「實際入帳的日期」 (格式 YYYY-MM-DD)：`, todayStrGlobal); if (!actualDate) return; order.isCleared = true; order.clearedDate = actualDate.trim();
+                let actualDate = prompt(`請輸入「實際入帳的日期」 (格式 YYYY-MM-DD，有匯費差額可直接沖帳)：`, todayStrGlobal);
+                if (!actualDate) return;
+                order.isCleared = true;
+                order.clearedDate = actualDate.trim();
             }
-            let singleItemsArr = JSON.parse(localStorage.getItem('cf_single_v11')) || []; let itemUpdated = false;
-            singleItemsArr.forEach(item => { if (item.invoiceNumber === invNum) { item.isCleared = order.isCleared; if (order.isCleared) item.date = order.clearedDate; itemUpdated = true; } });
             localStorage.setItem('pos_orders', JSON.stringify(orders));
-            if (itemUpdated) { singleItems = singleItemsArr; localStorage.setItem('cf_single_v11', JSON.stringify(singleItems)); updateCashflowSystem(); }
+            updateCashflowSystem();
             loadPOSReports();
         }
 
+        function selectAllFilteredOrders() {
+            const checkboxes = document.querySelectorAll('.order-checkbox');
+            if (checkboxes.length === 0) return;
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            checkboxes.forEach(cb => cb.checked = !allChecked);
+        }
+
+        function batchClearSelectedOrders() {
+            const selected = Array.from(document.querySelectorAll('.order-checkbox:checked'));
+            if (selected.length === 0) return alert('請先勾選要批次沖帳的發票！');
+
+            const actualDate = prompt(`已勾選 ${selected.length} 張發票。\n請輸入「實際入帳日期」 (格式 YYYY-MM-DD，有匯費差額可直接沖帳)：`, todayStrGlobal);
+            if (!actualDate) return;
+
+            let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            let count = 0;
+            selected.forEach(cb => {
+                let order = orders.find(o => o.invoiceNumber === cb.value);
+                if (order) {
+                    order.isCleared = true;
+                    order.clearedDate = actualDate.trim();
+                    count++;
+                }
+            });
+
+            localStorage.setItem('pos_orders', JSON.stringify(orders));
+            updateCashflowSystem();
+            loadPOSReports();
+            alert(`✅ 已批次沖帳 ${count} 張發票（入帳日：${actualDate.trim()}）！`);
+        }
+
         function calcEditSubtotal(inputElem) {
-            let row = inputElem.closest('.edit-item-row'); let qty = parseFloat(row.querySelector('.edit-item-qty').value) || 0; let price = parseFloat(row.querySelector('.edit-item-price').value) || 0;
+            let row = inputElem.closest('.edit-item-row');
+            let qty = parseFloat(row.querySelector('.edit-item-qty').value) || 0;
+            let price = parseFloat(row.querySelector('.edit-item-price').value) || 0;
             row.querySelector('.edit-item-subtotal-display').innerText = Math.round(qty * price).toLocaleString();
         }
 
         function openEditInvoiceModal(invNum) {
-            let orders = JSON.parse(localStorage.getItem('pos_orders')) || []; 
-            let order = orders.find(o => o.invoiceNumber === invNum); 
+            let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            let order = orders.find(o => o.invoiceNumber === invNum);
             if (!order) return;
-            
-            document.getElementById('editInvNumOriginal').value = invNum; 
+
+            document.getElementById('editInvNumOriginal').value = invNum;
             document.getElementById('editInvNumDisplay').innerText = invNum || '無號碼';
-            
+
             let customers = JSON.parse(localStorage.getItem('pos_customers')) || [];
             let storeSelect = document.getElementById('editInvStore');
-            storeSelect.innerHTML = ''; 
+            storeSelect.innerHTML = '';
             customers.forEach(c => {
                 storeSelect.innerHTML += `<option value="${c.name}">${c.name}</option>`;
             });
@@ -1158,10 +1652,11 @@
             storeSelect.value = order.storeName;
 
             document.getElementById('editInvNumber').value = order.invoiceNumber;
-            document.getElementById('editInvSaleDate').value = order.saleDate; 
+            document.getElementById('editInvSaleDate').value = order.saleDate;
             document.getElementById('editInvDeliveryDate').value = order.deliveryDate || order.saleDate;
 
-            let tbody = document.getElementById('editInvItemsBody'); tbody.innerHTML = '';
+            let tbody = document.getElementById('editInvItemsBody');
+            tbody.innerHTML = '';
             if (order.items && Array.isArray(order.items)) {
                 order.items.forEach((it, idx) => {
                     let unitPrice = it.price ? it.price : (it.qty ? (it.subtotal / it.qty) : 0);
@@ -1171,48 +1666,67 @@
             document.getElementById('editInvoiceModal').classList.remove('hidden');
         }
 
-        function closeEditInvoiceModal() { document.getElementById('editInvoiceModal').classList.add('hidden'); }
+        function closeEditInvoiceModal() {
+            document.getElementById('editInvoiceModal').classList.add('hidden');
+        }
 
         function saveInvoiceEdit() {
-            let oldInvNum = document.getElementById('editInvNumOriginal').value; let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
-            let orderIndex = orders.findIndex(o => o.invoiceNumber === oldInvNum); if (orderIndex === -1) return; let order = orders[orderIndex];
+            let oldInvNum = document.getElementById('editInvNumOriginal').value;
+            let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            let orderIndex = orders.findIndex(o => o.invoiceNumber === oldInvNum);
+            if (orderIndex === -1) return;
+            let order = orders[orderIndex];
 
-            let newStore = document.getElementById('editInvStore').value.trim(); let newInvNum = document.getElementById('editInvNumber').value.trim(); let newSaleDate = document.getElementById('editInvSaleDate').value; let newDeliveryDate = document.getElementById('editInvDeliveryDate').value;
+            let newStore = document.getElementById('editInvStore').value.trim();
+            let newInvNum = document.getElementById('editInvNumber').value.trim();
+            let newSaleDate = document.getElementById('editInvSaleDate').value;
+            let newDeliveryDate = document.getElementById('editInvDeliveryDate').value;
             if (newInvNum !== oldInvNum && orders.some(o => o.invoiceNumber === newInvNum)) return alert('修改失敗：系統中已存在相同的發票號碼！');
 
-            order.storeName = newStore; order.invoiceNumber = newInvNum; order.saleDate = newSaleDate; order.deliveryDate = newDeliveryDate;
+            order.storeName = newStore;
+            order.invoiceNumber = newInvNum;
+            order.saleDate = newSaleDate;
+            order.deliveryDate = newDeliveryDate;
             let targetDate = newDeliveryDate || newSaleDate;
-            let rows = document.querySelectorAll('.edit-item-row'); let subTotalNoTax = 0; let totalCost = 0;
+            let rows = document.querySelectorAll('.edit-item-row');
+            let subTotalNoTax = 0;
+            let totalCost = 0;
 
             rows.forEach(row => {
-                let idx = row.getAttribute('data-index'); 
-                let newQty = parseFloat(row.querySelector('.edit-item-qty').value) || 0; 
-                let newPrice = parseFloat(row.querySelector('.edit-item-price').value) || 0; 
+                let idx = row.getAttribute('data-index');
+                let newQty = parseFloat(row.querySelector('.edit-item-qty').value) || 0;
+                let newPrice = parseFloat(row.querySelector('.edit-item-price').value) || 0;
                 let newSub = Math.round(newQty * newPrice);
-                let it = order.items[idx]; 
-                
-                // 依據更新後的出貨日，重新抓對應區間進價
+                let it = order.items[idx];
+
                 let periodCost = getProductCostAtDate(it.name, targetDate);
-                it.qty = newQty; 
-                it.price = newPrice; 
-                it.subtotal = newSub; 
+                it.qty = newQty;
+                it.price = newPrice;
+                it.subtotal = newSub;
                 it.cost = periodCost;
-                it.subCost = newQty * periodCost; 
-                subTotalNoTax += newSub; 
+                it.subCost = newQty * periodCost;
+                subTotalNoTax += newSub;
                 totalCost += it.subCost;
             });
 
-            order.subTotalNoTax = subTotalNoTax; order.taxAmount = Math.round(subTotalNoTax * 0.05); order.totalAmount = subTotalNoTax + order.taxAmount; order.totalProfit = subTotalNoTax - totalCost;
-            orders[orderIndex] = order; localStorage.setItem('pos_orders', JSON.stringify(orders));
-
-            let singleItemsArr = JSON.parse(localStorage.getItem('cf_single_v11')) || []; let itemUpdated = false;
-            singleItemsArr.forEach(item => { if (item.invoiceNumber === oldInvNum) { item.invoiceNumber = newInvNum; item.name = `[發票入帳] ${newStore} (${newInvNum})`; item.amt = order.totalAmount; itemUpdated = true; } });
-            if (itemUpdated) { singleItems = singleItemsArr; localStorage.setItem('cf_single_v11', JSON.stringify(singleItems)); updateCashflowSystem(); }
+            order.subTotalNoTax = subTotalNoTax;
+            order.taxAmount = Math.round(subTotalNoTax * 0.05);
+            order.totalAmount = subTotalNoTax + order.taxAmount;
+            order.totalProfit = subTotalNoTax - totalCost;
+            orders[orderIndex] = order;
+            localStorage.setItem('pos_orders', JSON.stringify(orders));
 
             let customers = JSON.parse(localStorage.getItem('pos_customers')) || [];
-            if (!customers.some(c => c.name === newStore)) { customers.push({ name: newStore, code: '', group: newStore, taxId: '', phone: '', address: '' }); localStorage.setItem('pos_customers', JSON.stringify(customers)); renderCustomerTable(); }
+            if (!customers.some(c => c.name === newStore)) {
+                customers.push({ name: newStore, code: '', group: newStore, taxId: '', phone: '', address: '' });
+                localStorage.setItem('pos_customers', JSON.stringify(customers));
+                renderCustomerTable();
+            }
 
-            closeEditInvoiceModal(); loadPOSReports(); alert('✅ 儲存成功！已依據出貨日重新核算區間成本與毛利。');
+            closeEditInvoiceModal();
+            updateCashflowSystem();
+            loadPOSReports();
+            alert('✅ 儲存成功！已依據出貨日重新核算區間成本與毛利。');
         }
 
         function printSelectedVouchers() {
@@ -1222,24 +1736,24 @@
             let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
             let products = JSON.parse(localStorage.getItem('pos_products')) || [];
             let customers = JSON.parse(localStorage.getItem('pos_customers')) || [];
-            
+
             let receiptsHTML = [];
 
             selectedCheckboxes.forEach(cb => {
                 let invNum = cb.value;
                 let order = orders.find(o => o.invoiceNumber === invNum);
                 if (!order) return;
-                
+
                 let cust = customers.find(c => c.name === order.storeName) || { code: '', phone: '', address: '' };
 
                 let trs = '';
-                for(let i = 0; i < 7; i++) { 
-                    if(order.items[i]) {
+                for (let i = 0; i < 7; i++) {
+                    if (order.items[i]) {
                         let it = order.items[i];
                         let prod = products.find(p => p.name === it.name) || { code: '' };
-                        let displayPrice = it.price ? it.price.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2}) : (it.subtotal / it.qty).toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2});
+                        let displayPrice = it.price ? it.price.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : (it.subtotal / it.qty).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
                         trs += `<tr>
-                            <td class="text-center">${i+1}</td>
+                            <td class="text-center">${i + 1}</td>
                             <td>${prod.code || ''}</td>
                             <td>${it.name}</td>
                             <td class="text-center">${it.qty.toLocaleString()}</td>
@@ -1256,14 +1770,14 @@
                 let singleReceiptHTML = `
                     <table class="print-table">
                         <colgroup>
-                            <col style="width: 5%;">  
-                            <col style="width: 15%;"> 
-                            <col style="width: 32%;"> 
-                            <col style="width: 8%;">  
-                            <col style="width: 8%;">  
-                            <col style="width: 10%;"> 
-                            <col style="width: 10%;"> 
-                            <col style="width: 12%;"> 
+                            <col style="width: 5%;">
+                            <col style="width: 15%;">
+                            <col style="width: 32%;">
+                            <col style="width: 8%;">
+                            <col style="width: 8%;">
+                            <col style="width: 10%;">
+                            <col style="width: 10%;">
+                            <col style="width: 12%;">
                         </colgroup>
                         <tr>
                             <td colspan="4" class="print-table-title border-right-none" style="border-right: none;">DJ</td>
@@ -1314,7 +1828,7 @@
             let pagesHTML = '';
             for (let i = 0; i < receiptsHTML.length; i += 2) {
                 let topReceipt = receiptsHTML[i];
-                let bottomReceipt = receiptsHTML[i + 1] ? receiptsHTML[i + 1] : ''; 
+                let bottomReceipt = receiptsHTML[i + 1] ? receiptsHTML[i + 1] : '';
                 let divider = bottomReceipt ? '<div class="print-receipt-top"></div>' : '';
 
                 pagesHTML += `
@@ -1328,24 +1842,24 @@
 
             let printArea = document.getElementById('voucherPrintArea');
             printArea.innerHTML = pagesHTML;
-            printArea.classList.remove('hidden'); 
-            
+            printArea.classList.remove('hidden');
+
             document.body.classList.add('printing-voucher');
-            
-            setTimeout(() => { 
-                window.print(); 
-                printArea.innerHTML = ''; 
+
+            setTimeout(() => {
+                window.print();
+                printArea.innerHTML = '';
                 printArea.classList.add('hidden');
                 document.body.classList.remove('printing-voucher');
-                
+
                 setTimeout(() => {
                     if (confirm("請問發票是否已經成功印出？\n\n點「確定」：自動將勾選單據標記為【🖨️ 已交發票】\n點「取消」：維持原狀態")) {
                         let printedAny = false;
                         selectedCheckboxes.forEach(cb => {
                             let order = orders.find(o => o.invoiceNumber === cb.value);
-                            if (order && !order.isPrinted) { 
-                                order.isPrinted = true; 
-                                printedAny = true; 
+                            if (order && !order.isPrinted) {
+                                order.isPrinted = true;
+                                printedAny = true;
                             }
                         });
                         if (printedAny) {
@@ -1354,94 +1868,186 @@
                         }
                     }
                     document.querySelectorAll('.order-checkbox').forEach(cb => cb.checked = false);
-                }, 100); 
-                
+                }, 100);
             }, 300);
         }
 
         function loadPOSReports() {
-            const orders = JSON.parse(localStorage.getItem('pos_orders')) || []; const customers = JSON.parse(localStorage.getItem('pos_customers')) || []; const products = JSON.parse(localStorage.getItem('pos_products')) || [];
-            const startDate = document.getElementById('reportStartDate').value; const endDate = document.getElementById('reportEndDate').value;
-            let monthlyRevenue = 0, monthlyProfit = 0, storeSummary = {}, groupSummary = {}; let itemSummaryMap = {}; 
+            const orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            const customers = JSON.parse(localStorage.getItem('pos_customers')) || [];
+            const products = JSON.parse(localStorage.getItem('pos_products')) || [];
+            const startDate = document.getElementById('reportStartDate').value;
+            const endDate = document.getElementById('reportEndDate').value;
+            let monthlyRevenue = 0, monthlyProfit = 0, storeSummary = {}, groupSummary = {};
+            let itemSummaryMap = {};
 
             orders.forEach(o => {
-                let sDate = o.saleDate; let dDate = o.deliveryDate || o.saleDate;
+                let sDate = o.saleDate;
+                let dDate = o.deliveryDate || o.saleDate;
                 if ((!startDate || sDate >= startDate) && (!endDate || sDate <= endDate)) {
-                    monthlyRevenue += o.totalAmount; monthlyProfit += (o.totalProfit || 0);
-                    if (!storeSummary[o.storeName]) storeSummary[o.storeName] = { count: 0, total: 0 }; storeSummary[o.storeName].count += 1; storeSummary[o.storeName].total += o.totalAmount;
-                    let cust = customers.find(c => c.name === o.storeName); let gName = cust && cust.group ? cust.group : '獨立客戶';
-                    if (!groupSummary[gName]) groupSummary[gName] = { count: 0, total: 0, stores: new Set() }; groupSummary[gName].count += 1; groupSummary[gName].total += o.totalAmount; groupSummary[gName].stores.add(o.storeName);
+                    monthlyRevenue += o.totalAmount;
+                    monthlyProfit += (o.totalProfit || 0);
+                    if (!storeSummary[o.storeName]) storeSummary[o.storeName] = { count: 0, total: 0 };
+                    storeSummary[o.storeName].count += 1;
+                    storeSummary[o.storeName].total += o.totalAmount;
+                    let cust = customers.find(c => c.name === o.storeName);
+                    let gName = cust && cust.group ? cust.group : '獨立分店';
+                    if (!groupSummary[gName]) groupSummary[gName] = { count: 0, total: 0, stores: new Set() };
+                    groupSummary[gName].count += 1;
+                    groupSummary[gName].total += o.totalAmount;
+                    groupSummary[gName].stores.add(o.storeName);
                 }
 
-                // 廠商對帳表：依「實際出貨日」抓取對應區間進價，若同區間有不同進價則自動分列顯示
                 if ((!startDate || dDate >= startDate) && (!endDate || dDate <= endDate)) {
                     if (o.items && Array.isArray(o.items)) {
                         o.items.forEach(it => {
                             let prod = products.find(p => p.name === it.name);
                             let periodCost = getProductCostAtDate(it.name, dDate);
-                            let mapKey = `${it.name}__${periodCost}`; // 複合鍵值：品名 + 當時進價
+                            let mapKey = `${it.name}__${periodCost}`;
 
-                            if (!itemSummaryMap[mapKey]) { 
-                                itemSummaryMap[mapKey] = { 
-                                    name: it.name, 
-                                    category: prod ? prod.category : '未分類', 
-                                    unit: it.unit || (prod ? prod.unit : '只'), 
-                                    cost: periodCost, 
-                                    totalQty: 0, 
-                                    totalCost: 0 
-                                }; 
+                            if (!itemSummaryMap[mapKey]) {
+                                itemSummaryMap[mapKey] = {
+                                    name: it.name,
+                                    category: prod ? prod.category : '未分類',
+                                    unit: it.unit || (prod ? prod.unit : '只'),
+                                    cost: periodCost,
+                                    totalQty: 0,
+                                    totalCost: 0
+                                };
                             }
-                            itemSummaryMap[mapKey].totalQty += (it.qty || 0); 
+                            itemSummaryMap[mapKey].totalQty += (it.qty || 0);
                             itemSummaryMap[mapKey].totalCost += ((it.qty || 0) * periodCost);
                         });
                     }
                 }
             });
 
-            document.getElementById('monthlyRevenue').innerText = `NT$ ${monthlyRevenue.toLocaleString()}`; document.getElementById('monthlyProfit').innerText = `NT$ ${monthlyProfit.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            document.getElementById('monthlyRevenue').innerText = `NT$ ${monthlyRevenue.toLocaleString()}`;
+            document.getElementById('monthlyProfit').innerText = `NT$ ${monthlyProfit.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
 
-            let grpTb = document.getElementById('groupSummaryTable'); grpTb.innerHTML = '';
+            let grpTb = document.getElementById('groupSummaryTable');
+            grpTb.innerHTML = '';
             for (let g in groupSummary) grpTb.innerHTML += `<tr class="border-b"><td class="p-2.5 font-bold text-blue-900">${g}</td><td class="p-2.5">${groupSummary[g].stores.size} 間分店</td><td class="p-2.5">${groupSummary[g].count} 次</td><td class="p-2.5 font-bold text-blue-600">NT$ ${groupSummary[g].total.toLocaleString()}</td></tr>`;
 
-            let stoTb = document.getElementById('storeSummaryTable'); stoTb.innerHTML = '';
+            let stoTb = document.getElementById('storeSummaryTable');
+            stoTb.innerHTML = '';
             for (let s in storeSummary) {
                 let cust = customers.find(c => c.name === s);
-                stoTb.innerHTML += `<tr class="border-b"><td class="p-2.5 font-semibold">${s}</td><td class="p-2.5 text-blue-800">${cust ? cust.group : '獨立客戶'}</td><td class="p-2.5">${storeSummary[s].count} 次</td><td class="p-2.5 font-bold text-emerald-600">NT$ ${storeSummary[s].total.toLocaleString()}</td><td class="p-2.5 text-center"><button onclick="openStatementModal('${s}')" class="bg-indigo-600 text-white text-xs px-3 py-1.5 rounded font-bold">📄 產生對帳單</button></td></tr>`;
+                stoTb.innerHTML += `<tr class="border-b"><td class="p-2.5 font-semibold">${s}</td><td class="p-2.5 text-blue-800">${cust ? cust.group : '獨立分店'}</td><td class="p-2.5">${storeSummary[s].count} 次</td><td class="p-2.5 font-bold text-emerald-600">NT$ ${storeSummary[s].total.toLocaleString()}</td><td class="p-2.5 text-center"><button onclick="openStatementModal('${s}')" class="bg-indigo-600 text-white text-xs px-3 py-1.5 rounded font-bold">📄 產生對帳單</button></td></tr>`;
             }
 
             let vendorTb = document.getElementById('vendorSummaryTableBody');
             if (vendorTb) {
-                vendorTb.innerHTML = ''; let totalVendorPayable = 0; let grandTotalQty = 0; let itemsArray = Object.values(itemSummaryMap);
+                vendorTb.innerHTML = '';
+                let totalVendorPayable = 0;
+                let grandTotalQty = 0;
+                let itemsArray = Object.values(itemSummaryMap);
                 itemsArray.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name) || a.cost - b.cost);
-                if (itemsArray.length === 0) { vendorTb.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-gray-400">此區間內無銷售品項紀錄</td></tr>`; } 
-                else {
+                if (itemsArray.length === 0) {
+                    vendorTb.innerHTML = `<tr><td colspan="6" class="text-center p-4 text-gray-400">此區間內無銷售品項紀錄</td></tr>`;
+                } else {
                     itemsArray.forEach(it => {
-                        totalVendorPayable += it.totalCost; grandTotalQty += it.totalQty; 
+                        totalVendorPayable += it.totalCost;
+                        grandTotalQty += it.totalQty;
                         let costDisplay = it.cost === 0 ? `<span class="text-red-500 font-bold">$0 (未設進價)</span>` : `$${it.cost.toLocaleString()}`;
                         vendorTb.innerHTML += `<tr class="border-b hover:bg-amber-50/50 text-xs"><td class="p-2.5"><span class="bg-gray-100 px-2 py-0.5 rounded text-gray-700 font-medium">${it.category}</span></td><td class="p-2.5 font-bold text-gray-800">${it.name}</td><td class="p-2.5 text-center font-extrabold text-blue-600 text-sm">${it.totalQty.toLocaleString()}</td><td class="p-2.5 text-center text-gray-500">${it.unit}</td><td class="p-2.5 text-right font-medium text-gray-700">${costDisplay}</td><td class="p-2.5 text-right font-bold text-amber-800">NT$ ${Math.round(it.totalCost).toLocaleString()}</td></tr>`;
                     });
                 }
-                document.getElementById('totalVendorCost').innerText = `NT$ ${Math.round(totalVendorPayable).toLocaleString()}`; document.getElementById('vendorItemKindCount').innerText = itemsArray.length; document.getElementById('vendorTotalQty').innerText = grandTotalQty.toLocaleString(); document.getElementById('vendorTotalCostFooter').innerText = `NT$ ${Math.round(totalVendorPayable).toLocaleString()}`;
+                document.getElementById('totalVendorCost').innerText = `NT$ ${Math.round(totalVendorPayable).toLocaleString()}`;
+                document.getElementById('vendorItemKindCount').innerText = itemsArray.length;
+                document.getElementById('vendorTotalQty').innerText = grandTotalQty.toLocaleString();
+                document.getElementById('vendorTotalCostFooter').innerText = `NT$ ${Math.round(totalVendorPayable).toLocaleString()}`;
             }
-            renderReportChart(orders, startDate, endDate); renderOrderList();
+            renderReportChart(orders, startDate, endDate);
+            renderOrderList();
+        }
+
+        function resetOrderLimitAndRender() {
+            const kw = (document.getElementById('orderFilterKeyword')?.value || '').trim();
+            const bm = document.getElementById('orderFilterBillingMonth')?.value || 'all';
+            orderDisplayLimit = (kw || bm !== 'all') ? Infinity : 50;
+            renderOrderList();
+        }
+
+        function loadMoreOrders(step) {
+            if (orderDisplayLimit === Infinity) return;
+            orderDisplayLimit += step;
+            renderOrderList();
+        }
+
+        function showAllOrders() {
+            orderDisplayLimit = Infinity;
+            renderOrderList();
+        }
+
+        function quickFilterBilledUnpaid() {
+            document.getElementById('orderFilterBilled').value = 'billed';
+            document.getElementById('orderFilterCleared').value = 'uncleared';
+            orderDisplayLimit = Infinity;
+            renderOrderList();
         }
 
         function renderOrderList() {
-            const orders = JSON.parse(localStorage.getItem('pos_orders')) || []; const orderListDiv = document.getElementById('orderList'); if (!orderListDiv) return;
-            const filterStart = document.getElementById('orderFilterStart').value; 
-            const filterEnd = document.getElementById('orderFilterEnd').value; 
+            const orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            const orderListDiv = document.getElementById('orderList');
+            if (!orderListDiv) return;
+
+            const filterBillingMonth = document.getElementById('orderFilterBillingMonth')?.value || 'all';
+            const keyword = (document.getElementById('orderFilterKeyword')?.value || '').trim().toLowerCase();
+            const filterStart = document.getElementById('orderFilterStart').value;
+            const filterEnd = document.getElementById('orderFilterEnd').value;
             const filterStore = document.getElementById('orderFilterStore').value;
-            const filterPrinted = document.getElementById('orderFilterPrinted').value; 
-            const filterBilled = document.getElementById('orderFilterBilled').value; 
+            const filterPrinted = document.getElementById('orderFilterPrinted').value;
+            const filterBilled = document.getElementById('orderFilterBilled').value;
+            const filterCleared = document.getElementById('orderFilterCleared').value;
 
-            const storeSelect = document.getElementById('orderFilterStore'); const uniqueStores = [...new Set(orders.map(o => o.storeName))].sort(); const currentSelection = storeSelect.value;
-            storeSelect.innerHTML = '<option value="all">顯示全部店家</option>'; uniqueStores.forEach(store => { let opt = document.createElement('option'); opt.value = store; opt.innerText = store; if (store === currentSelection) opt.selected = true; storeSelect.appendChild(opt); });
+            // 更新請款歸屬月下拉選單
+            const bmSelect = document.getElementById('orderFilterBillingMonth');
+            if (bmSelect) {
+                const uniqueMonths = [...new Set(orders.map(o => o.billingMonth).filter(Boolean))].sort().reverse();
+                const hasUnassigned = orders.some(o => o.isBilled && !o.billingMonth);
+                const prevBm = bmSelect.value;
+                bmSelect.innerHTML = '<option value="all">全部月份</option>';
+                uniqueMonths.forEach(m => {
+                    let opt = document.createElement('option');
+                    opt.value = m;
+                    opt.innerText = m;
+                    if (m === prevBm) opt.selected = true;
+                    bmSelect.appendChild(opt);
+                });
+                if (hasUnassigned) {
+                    let opt = document.createElement('option');
+                    opt.value = 'unassigned';
+                    opt.innerText = '已請款(未標月份)';
+                    if ('unassigned' === prevBm) opt.selected = true;
+                    bmSelect.appendChild(opt);
+                }
+            }
 
-            let filteredOrders = orders.filter(o => { 
-                let passStart = !filterStart || o.saleDate >= filterStart; 
-                let passEnd = !filterEnd || o.saleDate <= filterEnd; 
-                let passStore = filterStore === 'all' || o.storeName === filterStore; 
-                
+            const storeSelect = document.getElementById('orderFilterStore');
+            const uniqueStores = [...new Set(orders.map(o => o.storeName))].sort();
+            const currentSelection = storeSelect.value;
+            storeSelect.innerHTML = '<option value="all">顯示全部分店</option>';
+            uniqueStores.forEach(store => {
+                let opt = document.createElement('option');
+                opt.value = store;
+                opt.innerText = store;
+                if (store === currentSelection) opt.selected = true;
+                storeSelect.appendChild(opt);
+            });
+
+            let filteredOrders = orders.filter(o => {
+                let passBillingMonth = true;
+                if (filterBillingMonth === 'unassigned') {
+                    passBillingMonth = o.isBilled && !o.billingMonth;
+                } else if (filterBillingMonth !== 'all') {
+                    passBillingMonth = o.billingMonth === filterBillingMonth;
+                }
+
+                let passStart = !filterStart || o.saleDate >= filterStart;
+                let passEnd = !filterEnd || o.saleDate <= filterEnd;
+                let passStore = filterStore === 'all' || o.storeName === filterStore;
+
                 let passPrinted = true;
                 if (filterPrinted === 'printed') passPrinted = o.isPrinted;
                 if (filterPrinted === 'unprinted') passPrinted = !o.isPrinted;
@@ -1450,30 +2056,76 @@
                 if (filterBilled === 'billed') passBilled = o.isBilled;
                 if (filterBilled === 'unbilled') passBilled = !o.isBilled;
 
-                return passStart && passEnd && passStore && passPrinted && passBilled; 
+                let passCleared = true;
+                if (filterCleared === 'cleared') passCleared = o.isCleared;
+                if (filterCleared === 'uncleared') passCleared = !o.isCleared;
+
+                let passKeyword = true;
+                if (keyword) {
+                    const inHeader = (o.invoiceNumber || '').toLowerCase().includes(keyword) || (o.storeName || '').toLowerCase().includes(keyword);
+                    const inItems = Array.isArray(o.items) && o.items.some(it => (it.name || '').toLowerCase().includes(keyword));
+                    passKeyword = inHeader || inItems;
+                }
+
+                return passBillingMonth && passStart && passEnd && passStore && passPrinted && passBilled && passCleared && passKeyword;
             });
-            
+
+            // 計算目前篩選結果中「已請款未入帳」的筆數與金額
+            let billedUnpaidCount = 0;
+            let billedUnpaidTotal = 0;
+            filteredOrders.forEach(o => {
+                if (o.isBilled && !o.isCleared) {
+                    billedUnpaidCount++;
+                    billedUnpaidTotal += (o.totalAmount || 0);
+                }
+            });
+            const summaryEl = document.getElementById('billedUnpaidSummary');
+            if (summaryEl) {
+                summaryEl.innerText = `📌 目前篩選中「已請款未入帳」：${billedUnpaidCount} 筆，合計 NT$ ${Math.round(billedUnpaidTotal).toLocaleString()}`;
+            }
+
             orderListDiv.innerHTML = '';
-            if (filteredOrders.length === 0) { orderListDiv.innerHTML = '<p class="text-gray-500 text-sm p-4 bg-gray-50 rounded border border-dashed">目前尚無符合篩選條件之發票單據。</p>'; return; }
+            const loadMoreBar = document.getElementById('orderLoadMoreBar');
+            const infoEl = document.getElementById('orderDisplayInfo');
+
+            if (filteredOrders.length === 0) {
+                orderListDiv.innerHTML = '<p class="text-gray-500 text-sm p-4 bg-gray-50 rounded border border-dashed">目前尚無符合篩選條件之發票單據。</p>';
+                if (loadMoreBar) loadMoreBar.classList.add('hidden');
+                if (infoEl) infoEl.innerText = '共 0 筆單據';
+                return;
+            }
 
             const sortedOrders = filteredOrders.sort((a, b) => {
                 let dateA = new Date(a.saleDate).getTime();
                 let dateB = new Date(b.saleDate).getTime();
-                if (dateA !== dateB) return dateB - dateA; 
-                
+                if (dateA !== dateB) return dateB - dateA;
                 let invA = a.invoiceNumber || '';
                 let invB = b.invoiceNumber || '';
-                return invA.localeCompare(invB); 
+                return invA.localeCompare(invB);
             });
 
-            sortedOrders.forEach(o => {
+            const visibleOrders = sortedOrders.slice(0, orderDisplayLimit);
+            if (infoEl) {
+                infoEl.innerText = `符合條件共 ${sortedOrders.length} 筆，目前顯示 ${visibleOrders.length} 筆（明細維持展開，可直接 Ctrl + F 搜尋）`;
+            }
+
+            if (loadMoreBar) {
+                if (visibleOrders.length < sortedOrders.length) {
+                    loadMoreBar.classList.remove('hidden');
+                } else {
+                    loadMoreBar.classList.add('hidden');
+                }
+            }
+
+            visibleOrders.forEach(o => {
                 let itemsHtml = o.items.map(it => `<tr class="border-b text-xs"><td class="p-1 text-gray-700">${it.name}</td><td class="p-1 text-center">${it.qty} ${it.unit || ''}</td><td class="p-1 text-right">$${it.price ? it.price.toLocaleString() : 0}<br><span class="text-gray-400 text-[10px]">(當時進價:$${it.cost || 0})</span></td><td class="p-1 text-right font-medium">$${it.subtotal ? Math.round(it.subtotal).toLocaleString() : 0}<br><span class="text-gray-400 text-[10px]">(總成本:$${Math.round(it.subCost || 0).toLocaleString()})</span></td></tr>`).join('');
-                let incomeDateDisplay = o.expectedIncomeDate || calculateIncomeDate(o.saleDate); let isDeliveryDiff = o.deliveryDate && o.deliveryDate !== o.saleDate;
-                
+                let isDeliveryDiff = o.deliveryDate && o.deliveryDate !== o.saleDate;
+                let billedBadge = o.isBilled
+                    ? `<span class="bg-orange-500 text-white text-[10px] px-1.5 py-0.5 rounded shadow-sm">📄 已請款${o.billingMonth ? ' (' + o.billingMonth + ')' : ''}</span>`
+                    : '';
+
                 orderListDiv.innerHTML += `
                     <div class="border rounded-lg p-4 ${o.isCleared ? 'bg-gray-100 opacity-90' : 'bg-gray-50'} shadow-sm space-y-3 relative flex items-start gap-3">
-                        ${o.isCleared ? '<div class="absolute top-4 right-4 text-4xl opacity-10 transform rotate-12 font-black z-0">已沖帳</div>' : ''}
-                        
                         <div class="pt-1 z-10">
                             <input type="checkbox" class="order-checkbox w-5 h-5 cursor-pointer accent-blue-600" value="${o.invoiceNumber}">
                         </div>
@@ -1483,24 +2135,20 @@
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="${o.isCleared ? 'bg-gray-500' : 'bg-blue-600'} text-white text-xs px-2 py-0.5 rounded font-bold">${o.invoiceNumber || '無號碼'}</span>
                                     <span class="font-bold text-gray-800 text-base">${o.storeName}</span>
-                                    
+
                                     ${o.isPrinted ? '<span class="bg-purple-600 text-white text-[10px] px-1.5 py-0.5 rounded shadow-sm">🖨️ 已交發票</span>' : ''}
-                                    ${o.isBilled ? '<span class="bg-orange-500 text-white text-[10px] px-1.5 py-0.5 rounded shadow-sm">📄 已結算請款</span>' : ''}
-                                    
+                                    ${billedBadge}
+
                                     <button onclick="openEditInvoiceModal('${o.invoiceNumber}')" class="bg-amber-100 text-amber-800 hover:bg-amber-200 text-xs px-2 py-0.5 rounded font-bold border border-amber-300 ${o.isCleared ? 'hidden' : ''}">✏️ 編輯單據內容</button>
-                                    <button onclick="extendInvoiceDate('${o.invoiceNumber}')" class="bg-sky-100 text-sky-800 hover:bg-sky-200 text-xs px-2 py-0.5 rounded font-bold border border-sky-300 ${o.isCleared ? 'hidden' : ''}">📅 展延帳期</button>
-                                    
                                     <button onclick="togglePrinted('${o.invoiceNumber}')" class="${o.isPrinted ? 'bg-gray-200 text-gray-600' : 'bg-purple-100 text-purple-800 hover:bg-purple-200 border-purple-300'} text-xs px-2 py-0.5 rounded font-bold border">${o.isPrinted ? '↩️ 取消交發票' : '🖨️ 標記已交發票'}</button>
                                     <button onclick="toggleBilled('${o.invoiceNumber}')" class="${o.isBilled ? 'bg-gray-200 text-gray-600' : 'bg-orange-100 text-orange-800 hover:bg-orange-200 border-orange-300'} text-xs px-2 py-0.5 rounded font-bold border">${o.isBilled ? '↩️ 取消結算' : '📄 標記已請款'}</button>
-
                                     <button onclick="clearInvoice('${o.invoiceNumber}')" class="bg-green-100 text-green-800 hover:bg-green-200 text-xs px-2 py-0.5 rounded font-bold border border-green-300">${o.isCleared ? '↩️ 取消沖帳' : '✅ 沖帳 (確認收款)'}</button>
                                     <button onclick="deleteOrder('${o.invoiceNumber}')" class="bg-red-100 text-red-800 hover:bg-red-200 text-xs px-2 py-0.5 rounded font-bold border border-red-300">🗑️ 刪除單據</button>
                                 </div>
                                 <div class="text-xs text-gray-500 space-x-2 mt-2 md:mt-0">
                                     <span>發票日：<strong class="text-gray-700">${o.saleDate}</strong></span>
                                     ${isDeliveryDiff ? `<span class="text-amber-800 bg-amber-50 px-1 rounded border border-amber-200 font-bold">出貨日：${o.deliveryDate}</span>` : ''}
-                                    <span>➔ 預計金流：<strong class="${o.isCleared ? 'text-gray-500 bg-gray-200 line-through' : 'text-emerald-700 bg-emerald-50'} px-1.5 py-0.5 rounded border border-gray-200">${incomeDateDisplay}</strong></span>
-                                    ${o.isCleared ? `<span class="text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 font-bold ml-1 block mt-1 md:inline md:mt-0">✅ 於 ${o.clearedDate} 實際入帳</span>` : ''}
+                                    ${o.isCleared ? `<span class="text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 font-bold ml-1 block mt-1 md:inline md:mt-0">✅ 於 ${o.clearedDate} 實際入帳</span>` : '<span class="text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-bold">⏳ 未沖帳</span>'}
                                 </div>
                             </div>
                             <div class="overflow-x-auto mt-2">
@@ -1513,7 +2161,7 @@
                                 <span>銷售額 (未稅)：$${(o.subTotalNoTax || 0).toLocaleString()}</span>
                                 <span>稅額：$${(o.taxAmount || 0).toLocaleString()}</span>
                                 <span class="text-blue-800 font-bold text-sm">總計 (含稅)：$${(o.totalAmount || 0).toLocaleString()}</span>
-                                <span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-sm font-bold border border-emerald-300">此單毛利：$${(o.totalProfit || 0).toLocaleString(undefined, {minimumFractionDigits: 0})}</span>
+                                <span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-sm font-bold border border-emerald-300">此單毛利：$${(o.totalProfit || 0).toLocaleString(undefined, { minimumFractionDigits: 0 })}</span>
                             </div>
                         </div>
                     </div>`;
@@ -1533,28 +2181,41 @@
         function toggleBilled(invNum) {
             let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
             let order = orders.find(o => o.invoiceNumber === invNum);
-            if (order) {
-                order.isBilled = !order.isBilled;
-                localStorage.setItem('pos_orders', JSON.stringify(orders));
-                renderOrderList();
+            if (!order) return;
+
+            if (order.isBilled) {
+                order.isBilled = false;
+                delete order.billingMonth;
+            } else {
+                const defaultMonth = (order.saleDate || todayStrGlobal).slice(0, 7);
+                const inputMonth = prompt('請輸入這筆請款的「歸屬月份」 (格式 YYYY-MM，例如 2026-11)：', defaultMonth);
+                if (inputMonth === null) return;
+                order.isBilled = true;
+                order.billingMonth = inputMonth.trim();
             }
+            localStorage.setItem('pos_orders', JSON.stringify(orders));
+            renderOrderList();
         }
 
-        function clearOrderFilters() { 
-            document.getElementById('orderFilterStart').value = ''; 
-            document.getElementById('orderFilterEnd').value = ''; 
-            document.getElementById('orderFilterStore').value = 'all'; 
-            document.getElementById('orderFilterPrinted').value = 'all'; 
-            document.getElementById('orderFilterBilled').value = 'all';  
-            renderOrderList(); 
+        function clearOrderFilters() {
+            if (document.getElementById('orderFilterBillingMonth')) document.getElementById('orderFilterBillingMonth').value = 'all';
+            if (document.getElementById('orderFilterKeyword')) document.getElementById('orderFilterKeyword').value = '';
+            document.getElementById('orderFilterStart').value = '';
+            document.getElementById('orderFilterEnd').value = '';
+            document.getElementById('orderFilterStore').value = 'all';
+            document.getElementById('orderFilterPrinted').value = 'all';
+            document.getElementById('orderFilterBilled').value = 'all';
+            document.getElementById('orderFilterCleared').value = 'all';
+            orderDisplayLimit = 50;
+            renderOrderList();
         }
 
         function exportVendorSummaryExcel() {
-            const startDate = document.getElementById('reportStartDate').value || ''; 
-            const endDate = document.getElementById('reportEndDate').value || ''; 
-            const orders = JSON.parse(localStorage.getItem('pos_orders')) || []; 
+            const startDate = document.getElementById('reportStartDate').value || '';
+            const endDate = document.getElementById('reportEndDate').value || '';
+            const orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
             const products = JSON.parse(localStorage.getItem('pos_products')) || [];
-            
+
             let itemSummaryMap = {};
             orders.forEach(o => {
                 let dDate = o.deliveryDate || o.saleDate;
@@ -1565,39 +2226,56 @@
                             let periodCost = getProductCostAtDate(it.name, dDate);
                             let mapKey = `${it.name}__${periodCost}`;
 
-                            if (!itemSummaryMap[mapKey]) { 
-                                itemSummaryMap[mapKey] = { 
-                                    name: it.name, 
-                                    category: prod ? prod.category : '未分類', 
-                                    unit: it.unit || (prod ? prod.unit : '只'), 
-                                    cost: periodCost, 
-                                    totalQty: 0, 
-                                    totalCost: 0 
-                                }; 
+                            if (!itemSummaryMap[mapKey]) {
+                                itemSummaryMap[mapKey] = {
+                                    name: it.name,
+                                    category: prod ? prod.category : '未分類',
+                                    unit: it.unit || (prod ? prod.unit : '只'),
+                                    cost: periodCost,
+                                    totalQty: 0,
+                                    totalCost: 0
+                                };
                             }
-                            itemSummaryMap[mapKey].totalQty += (it.qty || 0); 
+                            itemSummaryMap[mapKey].totalQty += (it.qty || 0);
                             itemSummaryMap[mapKey].totalCost += ((it.qty || 0) * periodCost);
                         });
                     }
                 }
             });
-            let itemsArray = Object.values(itemSummaryMap); if (itemsArray.length === 0) return alert('此區間內無銷售資料可匯出！');
+            let itemsArray = Object.values(itemSummaryMap);
+            if (itemsArray.length === 0) return alert('此區間內無銷售資料可匯出！');
             itemsArray.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name) || a.cost - b.cost);
-            let exportData = itemsArray.map((it, idx) => ({ "序號": idx + 1, "商品分類": it.category, "商品名稱規格": it.name, "區間銷貨總量": it.totalQty, "單位": it.unit, "當時未稅進價單價": it.cost, "預估採購總額(未稅)": Math.round(it.totalCost) }));
-            const ws = XLSX.utils.json_to_sheet(exportData); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "廠商對帳明細"); 
-            
+            let exportData = itemsArray.map((it, idx) => ({
+                "序號": idx + 1,
+                "商品分類": it.category,
+                "商品名稱規格": it.name,
+                "區間銷貨總量": it.totalQty,
+                "單位": it.unit,
+                "當時未稅進價單價": it.cost,
+                "預估採購總額(未稅)": Math.round(it.totalCost)
+            }));
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "廠商對帳明細");
+
             let fileNameStart = startDate || '起';
             let fileNameEnd = endDate || '迄';
             XLSX.writeFile(wb, `進貨廠商銷貨對帳表_${fileNameStart}_至_${fileNameEnd}.xlsx`);
 
             setTimeout(() => {
-                if (confirm(`Excel 匯出成功！\n\n請問是否要將此區間 (${fileNameStart} ~ ${fileNameEnd}) 的所有單據自動標記為【📄 已結算請款】？\n\n(點「確定」會自動幫你在「發票單據管理」中更新狀態)`)) {
+                if (confirm(`Excel 匯出成功！\n\n請問是否要將此區間 (${fileNameStart} ~ ${fileNameEnd}) 的所有單據自動標記為【📄 已結算請款】？`)) {
+                    const defaultMonth = (endDate || todayStrGlobal).slice(0, 7);
+                    const inputMonth = prompt('請確認這批請款的「歸屬月份」 (格式 YYYY-MM，例如 2026-11)：', defaultMonth);
+                    if (inputMonth === null) return;
+                    const monthVal = inputMonth.trim();
+
                     let updated = false;
                     orders.forEach(o => {
                         let dDate = o.deliveryDate || o.saleDate;
                         if ((!startDate || dDate >= startDate) && (!endDate || dDate <= endDate)) {
-                            if (!o.isBilled) {
+                            if (!o.isBilled || o.billingMonth !== monthVal) {
                                 o.isBilled = true;
+                                o.billingMonth = monthVal;
                                 updated = true;
                             }
                         }
@@ -1605,7 +2283,7 @@
                     if (updated) {
                         localStorage.setItem('pos_orders', JSON.stringify(orders));
                         if (!document.getElementById('tab-orders').classList.contains('hidden')) renderOrderList();
-                        alert('✅ 已成功將該區間的單據標記為「已結算請款」！');
+                        alert(`✅ 已成功將該區間的單據標記為「已結算請款 (${monthVal})」！`);
                     }
                 }
             }, 500);
@@ -1613,31 +2291,57 @@
 
         function renderReportChart(orders, startDate, endDate) {
             let filteredOrders = orders.filter(o => (!startDate || o.saleDate >= startDate) && (!endDate || o.saleDate <= endDate));
-            let datesData = {}; filteredOrders.forEach(o => { let d = o.saleDate; if (!datesData[d]) datesData[d] = 0; datesData[d] += o.totalAmount; });
-            let sortedDates = Object.keys(datesData).sort(); let chartData = sortedDates.map(d => datesData[d]);
-            const ctx = document.getElementById('reportChart').getContext('2d'); if (barChartInstance) barChartInstance.destroy();
-            barChartInstance = new Chart(ctx, { type: 'bar', data: { labels: sortedDates, datasets: [{ label: '每日銷售額 (含稅)', data: chartData, backgroundColor: '#2563eb' }] }, options: { responsive: true, maintainAspectRatio: false } });
+            let datesData = {};
+            filteredOrders.forEach(o => {
+                let d = o.saleDate;
+                if (!datesData[d]) datesData[d] = 0;
+                datesData[d] += o.totalAmount;
+            });
+            let sortedDates = Object.keys(datesData).sort();
+            let chartData = sortedDates.map(d => datesData[d]);
+            const ctx = document.getElementById('reportChart').getContext('2d');
+            if (barChartInstance) barChartInstance.destroy();
+            barChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: { labels: sortedDates, datasets: [{ label: '每日銷售額 (含稅)', data: chartData, backgroundColor: '#2563eb' }] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
         }
 
         function renderCategoryDropdowns() {
             const cats = JSON.parse(localStorage.getItem('pos_categories')) || [];
-            let sel = document.getElementById('pCategory'); if (sel) sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
-            let tags = document.getElementById('categoryListTags'); if (tags) tags.innerHTML = cats.map(c => `<span class="bg-white border px-3 py-1 rounded-full text-xs font-semibold shadow-sm">${c} <button onclick="deleteCategory('${c}')" class="text-red-500 font-bold ml-1">✕</button></span>`).join('');
+            let sel = document.getElementById('pCategory');
+            if (sel) sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+            let tags = document.getElementById('categoryListTags');
+            if (tags) tags.innerHTML = cats.map(c => `<span class="bg-white border px-3 py-1 rounded-full text-xs font-semibold shadow-sm">${c} <button onclick="deleteCategory('${c}')" class="text-red-500 font-bold ml-1">✕</button></span>`).join('');
         }
 
-        function addCategory() { let cat = document.getElementById('newCategoryName').value.trim(); if (!cat) return; let cats = JSON.parse(localStorage.getItem('pos_categories')) || []; cats.push(cat); localStorage.setItem('pos_categories', JSON.stringify(cats)); document.getElementById('newCategoryName').value = ''; renderCategoryDropdowns(); }
-        function deleteCategory(cat) { if (!confirm(`確定要刪除分類「${cat}」嗎？`)) return; let cats = JSON.parse(localStorage.getItem('pos_categories')) || []; localStorage.setItem('pos_categories', JSON.stringify(cats.filter(c => c !== cat))); renderCategoryDropdowns(); }
+        function addCategory() {
+            let cat = document.getElementById('newCategoryName').value.trim();
+            if (!cat) return;
+            let cats = JSON.parse(localStorage.getItem('pos_categories')) || [];
+            cats.push(cat);
+            localStorage.setItem('pos_categories', JSON.stringify(cats));
+            document.getElementById('newCategoryName').value = '';
+            renderCategoryDropdowns();
+        }
+        function deleteCategory(cat) {
+            if (!confirm(`確定要刪除分類「${cat}」嗎？`)) return;
+            let cats = JSON.parse(localStorage.getItem('pos_categories')) || [];
+            localStorage.setItem('pos_categories', JSON.stringify(cats.filter(c => c !== cat)));
+            renderCategoryDropdowns();
+        }
 
         function renderCustomerTable() {
             let customers = JSON.parse(localStorage.getItem('pos_customers')) || [];
-            document.getElementById('customerTableBody').innerHTML = customers.map(c => `<tr class="border-b"><td class="p-2.5 font-semibold">${c.name}</td><td class="p-2.5">${c.code || '-'}</td><td class="p-2.5 text-blue-800">${c.group || '獨立客戶'}</td><td class="p-2.5">${c.taxId || ''}</td><td class="p-2.5">${c.phone || ''}</td><td class="p-2.5">${c.address || ''}</td><td class="p-2.5 text-center"><button onclick="editCustomer('${c.name}')" class="text-blue-600 hover:underline text-xs mr-2">編輯</button><button onclick="deleteCustomer('${c.name}')" class="text-red-500 hover:underline text-xs">刪除</button></td></tr>`).join('');
+            document.getElementById('customerTableBody').innerHTML = customers.map(c => `<tr class="border-b"><td class="p-2.5 font-semibold">${c.name}</td><td class="p-2.5">${c.code || '-'}</td><td class="p-2.5 text-blue-800">${c.group || '獨立分店'}</td><td class="p-2.5">${c.taxId || ''}</td><td class="p-2.5">${c.phone || ''}</td><td class="p-2.5">${c.address || ''}</td><td class="p-2.5 text-center"><button onclick="editCustomer('${c.name}')" class="text-blue-600 hover:underline text-xs mr-2">編輯</button><button onclick="deleteCustomer('${c.name}')" class="text-red-500 hover:underline text-xs">刪除</button></td></tr>`).join('');
         }
-        
+
         function editCustomer(name) {
             let customers = JSON.parse(localStorage.getItem('pos_customers')) || [];
             let cust = customers.find(c => c.name === name);
             if (!cust) return;
-            
+
             document.getElementById('cOriginalName').value = name;
             document.getElementById('cName').value = cust.name;
             document.getElementById('cCode').value = cust.code || '';
@@ -1645,38 +2349,37 @@
             document.getElementById('cTaxId').value = cust.taxId || '';
             document.getElementById('cPhone').value = cust.phone || '';
             document.getElementById('cAddress').value = cust.address || '';
-            
+
             let btn = document.getElementById('customerSubmitBtn');
             btn.innerText = '💾 儲存修改';
-            btn.classList.replace('bg-emerald-600', 'bg-blue-600');
-            btn.classList.replace('hover:bg-emerald-700', 'hover:bg-blue-700');
-            
+            btn.className = 'bg-blue-600 text-white px-5 py-2 rounded text-sm font-bold hover:bg-blue-700';
+
             document.getElementById('customerFormTitle').scrollIntoView({ behavior: 'smooth' });
         }
 
         function saveCustomer() {
             let originalName = document.getElementById('cOriginalName').value;
-            let name = document.getElementById('cName').value.trim(); 
-            if (!name) return alert('請輸入客戶名稱！'); 
-            
+            let name = document.getElementById('cName').value.trim();
+            if (!name) return alert('請輸入分店/客戶名稱！');
+
             let customers = JSON.parse(localStorage.getItem('pos_customers')) || [];
-            let newCustData = { 
-                name, 
-                code: document.getElementById('cCode').value.trim(), 
-                group: document.getElementById('cGroup').value.trim() || '獨立客戶', 
-                taxId: document.getElementById('cTaxId').value.trim(), 
-                phone: document.getElementById('cPhone').value.trim(), 
-                address: document.getElementById('cAddress').value.trim() 
+            let newCustData = {
+                name,
+                code: document.getElementById('cCode').value.trim(),
+                group: document.getElementById('cGroup').value.trim() || '獨立分店',
+                taxId: document.getElementById('cTaxId').value.trim(),
+                phone: document.getElementById('cPhone').value.trim(),
+                address: document.getElementById('cAddress').value.trim()
             };
 
             if (originalName) {
                 if (originalName !== name && customers.some(c => c.name === name)) {
-                    return alert('修改失敗：該客戶名稱已經存在！');
+                    return alert('修改失敗：該名稱已經存在！');
                 }
-                
+
                 let idx = customers.findIndex(c => c.name === originalName);
                 if (idx !== -1) customers[idx] = newCustData;
-                
+
                 if (originalName !== name) {
                     let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
                     let ordersUpdated = false;
@@ -1686,43 +2389,37 @@
                             ordersUpdated = true;
                         }
                     });
-                    if (ordersUpdated) localStorage.setItem('pos_orders', JSON.stringify(orders));
-
-                    let singleItemsArr = JSON.parse(localStorage.getItem('cf_single_v11')) || [];
-                    let itemsUpdated = false;
-                    singleItemsArr.forEach(item => {
-                        if (item.name.includes(`[發票入帳] ${originalName} `)) {
-                            item.name = item.name.replace(`[發票入帳] ${originalName} `, `[發票入帳] ${name} `);
-                            itemsUpdated = true;
-                        }
-                    });
-                    if (itemsUpdated) {
-                        singleItems = singleItemsArr;
-                        localStorage.setItem('cf_single_v11', JSON.stringify(singleItems));
-                        updateCashflowSystem();
+                    if (ordersUpdated) {
+                        localStorage.setItem('pos_orders', JSON.stringify(orders));
+                        loadPOSReports();
                     }
-                    if (ordersUpdated) loadPOSReports();
                 }
 
                 document.getElementById('cOriginalName').value = '';
                 let btn = document.getElementById('customerSubmitBtn');
-                btn.innerText = '新增客戶';
-                btn.classList.replace('bg-blue-600', 'bg-emerald-600');
-                btn.classList.replace('hover:bg-emerald-700', 'hover:bg-emerald-700');
-                alert('✅ 客戶資料已成功更新！');
+                btn.innerText = '新增分店';
+                btn.className = 'bg-emerald-600 text-white px-5 py-2 rounded text-sm font-bold hover:bg-emerald-700';
+                alert('✅ 資料已成功更新！');
             } else {
-                if (customers.some(c => c.name === name)) return alert('客戶名稱已經存在！');
+                if (customers.some(c => c.name === name)) return alert('名稱已經存在！');
                 customers.push(newCustData);
-                alert('✅ 已成功新增客戶！');
+                alert('✅ 已成功新增！');
             }
-            
-            localStorage.setItem('pos_customers', JSON.stringify(customers)); 
+
+            localStorage.setItem('pos_customers', JSON.stringify(customers));
             renderCustomerTable();
-            document.getElementById('cName').value = ''; document.getElementById('cCode').value = ''; document.getElementById('cGroup').value = ''; document.getElementById('cTaxId').value = ''; document.getElementById('cPhone').value = ''; document.getElementById('cAddress').value = '';
+            document.getElementById('cName').value = '';
+            document.getElementById('cCode').value = '';
+            document.getElementById('cGroup').value = '';
+            document.getElementById('cTaxId').value = '';
+            document.getElementById('cPhone').value = '';
+            document.getElementById('cAddress').value = '';
         }
 
         function renderProductTable() {
-            let products = JSON.parse(localStorage.getItem('pos_products')) || []; let tb = document.getElementById('productTableBody'); if (!tb) return;
+            let products = JSON.parse(localStorage.getItem('pos_products')) || [];
+            let tb = document.getElementById('productTableBody');
+            if (!tb) return;
             tb.innerHTML = products.map(p => {
                 let history = p.costHistory || [];
                 let sortedHistory = [...history].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
@@ -1750,28 +2447,28 @@
         }
 
         function editProduct(name) {
-            let prod = (JSON.parse(localStorage.getItem('pos_products')) || []).find(p => p.name === name); if (!prod) return;
-            document.getElementById('pCategory').value = prod.category; 
-            document.getElementById('pCode').value = prod.code || ''; 
-            document.getElementById('pName').value = prod.name; 
-            document.getElementById('pCost').value = prod.cost || ''; 
-            document.getElementById('pEffectiveDate').value = todayStrGlobal; // 點擊調價時預設帶入今日
-            document.getElementById('pUnit').value = prod.unit || '只'; 
+            let prod = (JSON.parse(localStorage.getItem('pos_products')) || []).find(p => p.name === name);
+            if (!prod) return;
+            document.getElementById('pCategory').value = prod.category;
+            document.getElementById('pCode').value = prod.code || '';
+            document.getElementById('pName').value = prod.name;
+            document.getElementById('pCost').value = prod.cost || '';
+            document.getElementById('pEffectiveDate').value = todayStrGlobal;
+            document.getElementById('pUnit').value = prod.unit || '只';
             document.getElementById('pCost').focus();
             document.getElementById('productFormTitle').scrollIntoView({ behavior: 'smooth' });
         }
 
-        // 💾 升級版：寫入區間生效日，絕不覆蓋過去已結算發票
         function saveProduct() {
-            let name = document.getElementById('pName').value.trim(); 
+            let name = document.getElementById('pName').value.trim();
             if (!name) return alert('請輸入商品名稱！');
-            
+
             let effectiveDate = document.getElementById('pEffectiveDate').value;
             if (!effectiveDate) return alert('請選擇進價生效日期！');
 
-            let products = JSON.parse(localStorage.getItem('pos_products')) || []; 
-            let existingIdx = products.findIndex(p => p.name === name); 
-            let newCost = parseFloat(document.getElementById('pCost').value) || 0; 
+            let products = JSON.parse(localStorage.getItem('pos_products')) || [];
+            let existingIdx = products.findIndex(p => p.name === name);
+            let newCost = parseFloat(document.getElementById('pCost').value) || 0;
             let category = document.getElementById('pCategory').value;
             let code = document.getElementById('pCode').value.trim();
             let unit = document.getElementById('pUnit').value;
@@ -1783,7 +2480,6 @@
                 prod.unit = unit;
                 if (!prod.costHistory) prod.costHistory = [];
 
-                // 檢查同一天是否已有設定，有則更新該日價格，無則新增一筆區間
                 let histIdx = prod.costHistory.findIndex(h => h.effectiveDate === effectiveDate);
                 if (histIdx !== -1) {
                     prod.costHistory[histIdx].cost = newCost;
@@ -1791,33 +2487,31 @@
                     prod.costHistory.push({ effectiveDate, cost: newCost });
                 }
 
-                // 依日期排序並將最新一筆價格同步寫入 prod.cost 作為快取顯示
                 prod.costHistory.sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
                 prod.cost = prod.costHistory[0].cost;
                 products[existingIdx] = prod;
             } else {
-                products.push({ 
-                    category, 
-                    code, 
-                    name, 
-                    cost: newCost, 
-                    unit, 
-                    costHistory: [{ effectiveDate, cost: newCost }] 
+                products.push({
+                    category,
+                    code,
+                    name,
+                    cost: newCost,
+                    unit,
+                    costHistory: [{ effectiveDate, cost: newCost }]
                 });
             }
 
             localStorage.setItem('pos_products', JSON.stringify(products));
-            renderProductTable(); 
+            renderProductTable();
             if (typeof loadPOSReports === 'function') loadPOSReports();
 
-            document.getElementById('pCode').value = ''; 
-            document.getElementById('pName').value = ''; 
-            document.getElementById('pCost').value = ''; 
+            document.getElementById('pCode').value = '';
+            document.getElementById('pName').value = '';
+            document.getElementById('pCost').value = '';
             document.getElementById('pEffectiveDate').value = todayStrGlobal;
-            alert(`✅ 已成功儲存商品「${name}」！\n生效日 ${effectiveDate} 起未稅進價為 $${newCost}。\n(過去已開立之歷史發票不受影響；若需套用至該區間舊單，請至「收支狀況預測」點擊「區間校正歷史毛利」)`);
+            alert(`✅ 已成功儲存商品「${name}」！\n生效日 ${effectiveDate} 起未稅進價為 $${newCost}。`);
         }
 
-        // 📜 歷史價格檢視與刪除視窗
         function openCostHistoryModal(productName) {
             currentHistoryProduct = productName;
             let products = JSON.parse(localStorage.getItem('pos_products')) || [];
@@ -1873,68 +2567,119 @@
             loadPOSReports();
         }
 
-        function deleteCustomer(name) { if (!confirm(`確定要刪除客戶「${name}」嗎？刪除後將無法復原！`)) return; let customers = JSON.parse(localStorage.getItem('pos_customers')) || []; localStorage.setItem('pos_customers', JSON.stringify(customers.filter(c => c.name !== name))); renderCustomerTable(); }
-        function deleteProduct(name) { if (!confirm(`確定要刪除商品「${name}」嗎？刪除後將無法復原！`)) return; let products = JSON.parse(localStorage.getItem('pos_products')) || []; localStorage.setItem('pos_products', JSON.stringify(products.filter(p => p.name !== name))); renderProductTable(); }
+        function deleteCustomer(name) {
+            if (!confirm(`確定要刪除「${name}」嗎？刪除後將無法復原！`)) return;
+            let customers = JSON.parse(localStorage.getItem('pos_customers')) || [];
+            localStorage.setItem('pos_customers', JSON.stringify(customers.filter(c => c.name !== name)));
+            renderCustomerTable();
+        }
+        function deleteProduct(name) {
+            if (!confirm(`確定要刪除商品「${name}」嗎？刪除後將無法復原！`)) return;
+            let products = JSON.parse(localStorage.getItem('pos_products')) || [];
+            localStorage.setItem('pos_products', JSON.stringify(products.filter(p => p.name !== name)));
+            renderProductTable();
+        }
 
-        function exportLocalBackup() { const backup = {}; for (let i = 0; i < localStorage.length; i++) { let k = localStorage.key(i); backup[k] = localStorage.getItem(k); } const a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup, null, 2)); a.download = `dj_full_system_backup_${todayStrGlobal}.json`; a.click(); }
+        function exportLocalBackup() {
+            const backup = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                let k = localStorage.key(i);
+                backup[k] = localStorage.getItem(k);
+            }
+            const a = document.createElement('a');
+            a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup, null, 2));
+            a.download = `dj_full_system_backup_${todayStrGlobal}.json`;
+            a.click();
+        }
 
         function importLocalBackup(e) {
-            const file = e.target.files[0]; if (!file) return; const reader = new FileReader();
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
             reader.onload = function(evt) {
                 try {
-                    const data = JSON.parse(evt.target.result); for (let k in data) localStorage.setItem(k, data[k]);
+                    const data = JSON.parse(evt.target.result);
+                    for (let k in data) localStorage.setItem(k, data[k]);
                     migrateProductCostHistory();
-                    let orders = JSON.parse(localStorage.getItem('pos_orders')) || []; let products = JSON.parse(localStorage.getItem('pos_products')) || []; let categories = JSON.parse(localStorage.getItem('pos_categories')) || ['其他']; let defaultCategory = categories[0] || '其他'; let missingProducts = [];
-
-                    orders.forEach(order => { if(order.items) { order.items.forEach(item => { let prod = products.find(p => p.name === item.name); if (!prod || !prod.cost || prod.cost === 0) { if (!prod) { prod = { category: defaultCategory, code: '', name: item.name, cost: 0, unit: item.unit || '只', costHistory: [{ effectiveDate: '2026-01-01', cost: 0 }] }; products.push(prod); } if (!missingProducts.includes(item.name)) missingProducts.push(item.name); } }); } });
-
-                    if (missingProducts.length > 0) {
-                        localStorage.setItem('pos_products', JSON.stringify(products)); alert(`還原成功！\n\n⚠️ 系統偵測到有 ${missingProducts.length} 項全新或未填成本的商品，請記得補填未稅進價成本與產品編號！`);
-                        singleItems = JSON.parse(localStorage.getItem('cf_single_v11')) || []; recurringItems = JSON.parse(localStorage.getItem('cf_recurring_v11')) || []; anchorDate = localStorage.getItem('cf_anchor_date_v11') || todayStrGlobal; anchorBank = parseFloat(localStorage.getItem('cf_anchor_bank_v11')) || 0; anchorCash = parseFloat(localStorage.getItem('cf_anchor_cash_v11')) || 0;
-                        renderProductTable(); switchTab('product'); let firstNew = products.find(p => p.name === missingProducts[0]);
-                        if (firstNew) { document.getElementById('pName').value = firstNew.name; document.getElementById('pCategory').value = firstNew.category; document.getElementById('pCode').value = ''; document.getElementById('pUnit').value = firstNew.unit || '只'; document.getElementById('pCost').value = ''; document.getElementById('pEffectiveDate').value = '2026-01-01'; document.getElementById('pCost').focus(); }
-                    } else { alert('還原成功！'); location.reload(); } e.target.value = '';
-                } catch (err) { alert('備份格式錯誤！'); }
-            }; reader.readAsText(file);
+                    alert('還原成功！');
+                    location.reload();
+                    e.target.value = '';
+                } catch (err) {
+                    alert('備份格式錯誤！');
+                }
+            };
+            reader.readAsText(file);
         }
 
-        function openStatementModal(storeName) { currentStatementStore = storeName; document.getElementById('startDate').value = document.getElementById('reportStartDate').value; document.getElementById('endDate').value = document.getElementById('reportEndDate').value; generateStatementData(); document.getElementById('statementModal').classList.remove('hidden'); }
-        function closeStatementModal() { document.getElementById('statementModal').classList.add('hidden'); }
+        function openStatementModal(storeName) {
+            currentStatementStore = storeName;
+            document.getElementById('startDate').value = document.getElementById('reportStartDate').value;
+            document.getElementById('endDate').value = document.getElementById('reportEndDate').value;
+            generateStatementData();
+            document.getElementById('statementModal').classList.remove('hidden');
+        }
+        function closeStatementModal() {
+            document.getElementById('statementModal').classList.add('hidden');
+        }
         function generateStatementData() {
-            const store = currentStatementStore; const orders = JSON.parse(localStorage.getItem('pos_orders')) || []; const cust = (JSON.parse(localStorage.getItem('pos_customers')) || []).find(c => c.name === store) || {};
-            document.getElementById('stShortName').innerText = store; document.getElementById('stStoreName').innerText = store; document.getElementById('stCustomerCode').innerText = cust.code || '20000002'; document.getElementById('stTaxId').innerText = cust.taxId || ''; document.getElementById('stDate').innerText = todayStrGlobal;
-            const start = document.getElementById('startDate').value; const end = document.getElementById('endDate').value;
+            const store = currentStatementStore;
+            const orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            const cust = (JSON.parse(localStorage.getItem('pos_customers')) || []).find(c => c.name === store) || {};
+            document.getElementById('stShortName').innerText = store;
+            document.getElementById('stStoreName').innerText = store;
+            document.getElementById('stCustomerCode').innerText = cust.code || '20000002';
+            document.getElementById('stTaxId').innerText = cust.taxId || '';
+            document.getElementById('stDate').innerText = todayStrGlobal;
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
 
-            let filtered = orders.filter(o => o.storeName === store && o.saleDate >= start && o.saleDate <= end); let tb = document.getElementById('stItemTableBody'); tb.innerHTML = ''; let totalNoTax = 0, totalTax = 0, grandTotal = 0;
-            filtered.forEach(o => { tb.innerHTML += `<tr class="text-center hover:bg-gray-50"><td class="p-2 border border-gray-400">${o.saleDate}</td><td class="p-2 border border-gray-400">${o.invoiceNumber || '-'}</td><td class="p-2 border border-gray-400 text-right">NT$ ${(o.subTotalNoTax || 0).toFixed(2)}</td><td class="p-2 border border-gray-400 text-right">NT$ ${(o.taxAmount || 0)}</td><td class="p-2 border border-gray-400 text-right">NT$ ${(o.subTotalNoTax || 0).toFixed(2)}</td><td class="p-2 border border-gray-400 text-right font-bold">NT$ ${o.totalAmount.toLocaleString()}</td></tr>`; totalNoTax += (o.subTotalNoTax || 0); totalTax += (o.taxAmount || 0); grandTotal += o.totalAmount; });
-            document.getElementById('stTotalNoTax').innerText = `NT$ ${totalNoTax.toFixed(2)}`; document.getElementById('stTotalTax').innerText = `NT$ ${totalTax}`; document.getElementById('stTotalTaxable').innerText = `NT$ ${totalNoTax.toFixed(2)}`; document.getElementById('stGrandTotal').innerText = `NT$ ${grandTotal.toLocaleString()}`;
+            let filtered = orders.filter(o => o.storeName === store && o.saleDate >= start && o.saleDate <= end);
+            let tb = document.getElementById('stItemTableBody');
+            tb.innerHTML = '';
+            let totalNoTax = 0, totalTax = 0, grandTotal = 0;
+            filtered.forEach(o => {
+                tb.innerHTML += `<tr class="text-center hover:bg-gray-50"><td class="p-2 border border-gray-400">${o.saleDate}</td><td class="p-2 border border-gray-400">${o.invoiceNumber || '-'}</td><td class="p-2 border border-gray-400 text-right">NT$ ${(o.subTotalNoTax || 0).toFixed(2)}</td><td class="p-2 border border-gray-400 text-right">NT$ ${(o.taxAmount || 0)}</td><td class="p-2 border border-gray-400 text-right">NT$ ${(o.subTotalNoTax || 0).toFixed(2)}</td><td class="p-2 border border-gray-400 text-right font-bold">NT$ ${o.totalAmount.toLocaleString()}</td></tr>`;
+                totalNoTax += (o.subTotalNoTax || 0);
+                totalTax += (o.taxAmount || 0);
+                grandTotal += o.totalAmount;
+            });
+            document.getElementById('stTotalNoTax').innerText = `NT$ ${totalNoTax.toFixed(2)}`;
+            document.getElementById('stTotalTax').innerText = `NT$ ${totalTax}`;
+            document.getElementById('stTotalTaxable').innerText = `NT$ ${totalNoTax.toFixed(2)}`;
+            document.getElementById('stGrandTotal').innerText = `NT$ ${grandTotal.toLocaleString()}`;
         }
-        
-        function printStatement() { 
-            let contents = document.getElementById('statementPrintArea').innerHTML; 
+
+        function printStatement() {
+            let contents = document.getElementById('statementPrintArea').innerHTML;
             let printArea = document.getElementById('globalStatementPrint');
             printArea.innerHTML = contents;
             printArea.classList.remove('hidden');
             document.body.classList.add('printing-statement');
 
             const store = currentStatementStore;
-            const start = document.getElementById('startDate').value; 
+            const start = document.getElementById('startDate').value;
             const end = document.getElementById('endDate').value;
 
-            setTimeout(() => { 
-                window.print(); 
-                printArea.innerHTML = ''; 
-                printArea.classList.add('hidden'); 
-                document.body.classList.remove('printing-statement'); 
-                
+            setTimeout(() => {
+                window.print();
+                printArea.innerHTML = '';
+                printArea.classList.add('hidden');
+                document.body.classList.remove('printing-statement');
+
                 setTimeout(() => {
                     if (confirm(`請問對帳單是否列印成功？\n\n點「確定」：將自動把此對帳單區間內，【${store}】的所有發票標記為【📄 已結算請款】\n點「取消」：維持原狀態`)) {
+                        const defaultMonth = (end || todayStrGlobal).slice(0, 7);
+                        const inputMonth = prompt(`請確認【${store}】這批請款的「歸屬月份」 (格式 YYYY-MM，例如 2026-11)：`, defaultMonth);
+                        if (inputMonth === null) return;
+                        const monthVal = inputMonth.trim();
+
                         let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
                         let updated = false;
                         orders.forEach(o => {
                             if (o.storeName === store && o.saleDate >= start && o.saleDate <= end) {
-                                if (!o.isBilled) {
+                                if (!o.isBilled || o.billingMonth !== monthVal) {
                                     o.isBilled = true;
+                                    o.billingMonth = monthVal;
                                     updated = true;
                                 }
                             }
@@ -1942,20 +2687,39 @@
                         if (updated) {
                             localStorage.setItem('pos_orders', JSON.stringify(orders));
                             if (!document.getElementById('tab-orders').classList.contains('hidden')) renderOrderList();
-                            alert(`✅ 已成功將 ${store} 在此區間的單據標記為「已結算請款」！`);
+                            alert(`✅ 已成功將 ${store} 在此區間的單據標記為「已結算請款 (${monthVal})」！`);
                         }
                     }
                 }, 100);
-            }, 300); 
+            }, 300);
         }
-        
-        function open401Modal() { document.getElementById('tax401Modal').classList.remove('hidden'); }
-        function close401Modal() { document.getElementById('tax401Modal').classList.add('hidden'); }
+
+        function open401Modal() {
+            document.getElementById('tax401Modal').classList.remove('hidden');
+        }
+        function close401Modal() {
+            document.getElementById('tax401Modal').classList.add('hidden');
+        }
         function confirmExport401() {
-            const start = document.getElementById('taxStart').value; const end = document.getElementById('taxEnd').value; if (!start || !end) return alert('請選擇完整日期！');
-            let rangeOrders = (JSON.parse(localStorage.getItem('pos_orders')) || []).filter(o => o.saleDate >= start && o.saleDate <= end); if (rangeOrders.length === 0) return alert('此區間無發票資料！');
-            let exportData = rangeOrders.map((o, idx) => ({ "序號": idx + 1, "發票日期": o.saleDate, "發票號碼": o.invoiceNumber || "", "買方名稱": o.storeName, "銷售額(未稅)": o.subTotalNoTax, "營業稅額": o.taxAmount, "總計(含稅)": o.totalAmount }));
-            const ws = XLSX.utils.json_to_sheet(exportData); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "401營業稅申報"); XLSX.writeFile(wb, `DJ社_${start}_至_${end}_401申報表.xlsx`); close401Modal();
+            const start = document.getElementById('taxStart').value;
+            const end = document.getElementById('taxEnd').value;
+            if (!start || !end) return alert('請選擇完整日期！');
+            let rangeOrders = (JSON.parse(localStorage.getItem('pos_orders')) || []).filter(o => o.saleDate >= start && o.saleDate <= end);
+            if (rangeOrders.length === 0) return alert('此區間無發票資料！');
+            let exportData = rangeOrders.map((o, idx) => ({
+                "序號": idx + 1,
+                "發票日期": o.saleDate,
+                "發票號碼": o.invoiceNumber || "",
+                "買方名稱": o.storeName,
+                "銷售額(未稅)": o.subTotalNoTax,
+                "營業稅額": o.taxAmount,
+                "總計(含稅)": o.totalAmount
+            }));
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "401營業稅申報");
+            XLSX.writeFile(wb, `DJ社_${start}_至_${end}_401申報表.xlsx`);
+            close401Modal();
         }
     </script>
 </body>
