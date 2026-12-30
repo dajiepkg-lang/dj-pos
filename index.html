@@ -56,13 +56,13 @@
                 width: 100%;
                 border-collapse: collapse;
                 font-family: "Microsoft JhengHei", sans-serif;
-                font-size: 12px;
+                font-size: 11px;
                 color: black;
                 table-layout: fixed;
             }
-            .print-table th, .print-table td { border: 1px solid black; padding: 4px; line-height: 1.2; }
-            .print-table-title { font-size: 32px; font-weight: bold; text-align: center; font-family: "Times New Roman", serif; }
-            .print-table-sub { font-size: 18px; text-align: center; letter-spacing: 4px; margin-bottom: 5px; }
+            .print-table th, .print-table td { border: 1px solid black; padding: 3px 4px; line-height: 1.15; }
+            .print-table-title { font-size: 30px; font-weight: bold; text-align: center; font-family: "Times New Roman", serif; }
+            .print-table-sub { font-size: 17px; text-align: center; letter-spacing: 3px; margin-bottom: 4px; }
 
             .label-text { color: #333; }
             .val-text { font-weight: bold; color: black; }
@@ -220,7 +220,6 @@
 
         <!-- ================= 2. 貨款、入帳與分紅 ================= -->
         <div id="tab-cashflow" class="space-y-6 hidden">
-            <!-- 頂部核心總覽：銀行入帳餘額 / 應收款項 / 應付貨款 -->
             <div class="bg-white p-6 rounded-xl shadow-md border space-y-4">
                 <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b pb-4">
                     <div>
@@ -424,100 +423,128 @@
             </div>
         </div>
 
-        <!-- ================= 3. 發票單據管理 ================= -->
-        <div id="tab-orders" class="bg-white p-6 rounded-xl shadow-md border hidden">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-4 mb-4 gap-4">
-                <div>
-                    <h2 class="text-xl font-bold text-gray-700">📑 已轉入之電子發票單據紀錄</h2>
-                    <p id="orderDisplayInfo" class="text-xs text-gray-500 mt-0.5"></p>
-                    <p id="billedUnpaidSummary" class="text-xs font-bold text-orange-800 bg-orange-50 border border-orange-200 inline-block px-2.5 py-1 rounded mt-1.5">
-                        📌 目前篩選中「已請款未入帳」：0 筆，合計 NT$ 0
-                    </p>
+        <!-- ================= 3. 發票單據管理（單筆明細優先 / 打包沖帳第二） ================= -->
+        <div id="tab-orders" class="bg-white p-6 rounded-xl shadow-md border hidden space-y-4">
+            <!-- 子分頁切換：單筆發票明細在前、打包沖帳總覽在後 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+                <div class="flex items-center gap-2">
+                    <button onclick="switchOrdersSubTab('detail')" id="subbtn-detail" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow">
+                        📋 單筆發票明細
+                    </button>
+                    <button onclick="switchOrdersSubTab('bundle')" id="subbtn-bundle" class="bg-gray-200 text-gray-700 hover:bg-gray-300 px-4 py-2 rounded-lg text-sm font-bold">
+                        📦 打包沖帳總覽
+                    </button>
+                </div>
+                <p id="bundleGlobalSummary" class="text-xs font-bold text-orange-900 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-lg">
+                    📌 待沖帳打包：0 包（共 0 筆，合計 NT$ 0）
+                </p>
+            </div>
+
+            <!-- 子區塊 A（第一）：單筆發票明細 -->
+            <div id="orders-sub-detail">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-4 mb-4 gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-700">📑 已轉入之電子發票單據紀錄</h2>
+                        <p id="orderDisplayInfo" class="text-xs text-gray-500 mt-0.5"></p>
+                        <p id="billedUnpaidSummary" class="text-xs font-bold text-orange-800 bg-orange-50 border border-orange-200 inline-block px-2.5 py-1 rounded mt-1.5">
+                            📌 目前篩選中「已請款未入帳」：0 筆，合計 NT$ 0
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="quickFilterBilledUnpaid()" id="btn-billed-unpaid" class="bg-orange-600 text-white hover:bg-orange-700 text-xs px-3 py-2.5 rounded-lg font-bold shadow">
+                            📌 僅看已請款未入帳
+                        </button>
+                        <button onclick="showAllOrders()" id="btn-show-all-orders" class="bg-indigo-600 text-white hover:bg-indigo-700 text-xs px-3 py-2.5 rounded-lg font-bold shadow">
+                            📋 顯示全部 (Ctrl+F 全搜)
+                        </button>
+                        <button onclick="selectAllFilteredOrders()" class="bg-slate-200 text-slate-800 hover:bg-slate-300 text-xs px-3 py-2.5 rounded-lg font-bold border">
+                            ☑️ 全選目前顯示
+                        </button>
+                        <button onclick="batchClearSelectedOrders()" class="bg-emerald-600 text-white hover:bg-emerald-700 text-xs px-3 py-2.5 rounded-lg font-bold shadow">
+                            ✅ 批次沖帳
+                        </button>
+                        <button onclick="printSelectedVouchers()" class="bg-gray-800 text-white hover:bg-gray-900 text-xs px-4 py-2.5 rounded-lg font-bold shadow-md flex items-center gap-1">
+                            🖨️ 批次列印勾選單據 (自動雙聯)
+                        </button>
+                    </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="quickFilterBilledUnpaid()" id="btn-billed-unpaid" class="bg-orange-600 text-white hover:bg-orange-700 text-xs px-3 py-2.5 rounded-lg font-bold shadow">
-                        📌 僅看已請款未入帳
+                <div class="bg-gray-50 p-4 rounded-lg border mb-4 flex flex-wrap gap-3 items-center">
+                    <span class="font-bold text-gray-700 w-full md:w-auto">🔍 篩選條件：</span>
+                    <div class="flex items-center space-x-1.5">
+                        <label class="text-xs font-bold text-orange-800">請款歸屬月</label>
+                        <select id="orderFilterBillingMonth" class="border border-orange-300 rounded p-1.5 text-sm bg-orange-50 font-bold text-orange-900 min-w-[125px]" onchange="resetOrderLimitAndRender()">
+                            <option value="all">全部月份</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <label class="text-xs font-bold text-gray-600">品名/關鍵字</label>
+                        <input type="text" id="orderFilterKeyword" placeholder="輸入品名或發票號..." class="border rounded p-1.5 text-sm bg-white w-40" oninput="resetOrderLimitAndRender()">
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <label class="text-xs font-bold text-gray-600">發票起日</label>
+                        <input type="date" id="orderFilterStart" class="border rounded p-1.5 text-sm" onchange="resetOrderLimitAndRender()">
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <label class="text-xs font-bold text-gray-600">發票迄日</label>
+                        <input type="date" id="orderFilterEnd" class="border rounded p-1.5 text-sm" onchange="resetOrderLimitAndRender()">
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <label class="text-xs font-bold text-gray-600">分店名稱</label>
+                        <select id="orderFilterStore" class="border rounded p-1.5 text-sm bg-white min-w-[140px]" onchange="resetOrderLimitAndRender()">
+                            <option value="all">顯示全部分店</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center space-x-1.5">
+                        <label class="text-xs font-bold text-gray-600">交發票</label>
+                        <select id="orderFilterPrinted" class="border rounded p-1.5 text-sm bg-white" onchange="resetOrderLimitAndRender()">
+                            <option value="all">全部</option>
+                            <option value="printed">🖨️ 已交發票</option>
+                            <option value="unprinted">未交發票</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <label class="text-xs font-bold text-gray-600">請款</label>
+                        <select id="orderFilterBilled" class="border rounded p-1.5 text-sm bg-white" onchange="resetOrderLimitAndRender()">
+                            <option value="all">全部</option>
+                            <option value="billed">📄 已結算請款</option>
+                            <option value="unbilled">未請款</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <label class="text-xs font-bold text-gray-600">沖帳</label>
+                        <select id="orderFilterCleared" class="border rounded p-1.5 text-sm bg-white" onchange="resetOrderLimitAndRender()">
+                            <option value="all">全部</option>
+                            <option value="uncleared">⏳ 未沖帳</option>
+                            <option value="cleared">✅ 已沖帳</option>
+                        </select>
+                    </div>
+
+                    <button onclick="clearOrderFilters()" class="bg-gray-200 text-gray-700 hover:bg-gray-300 text-xs px-3 py-1.5 rounded font-bold border border-gray-400 shadow-sm">清除篩選</button>
+                </div>
+
+                <div id="orderList" class="space-y-4"></div>
+
+                <div id="orderLoadMoreBar" class="mt-5 flex justify-center gap-3 hidden">
+                    <button onclick="loadMoreOrders(50)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow">
+                        ⬇️ 載入更多 50 筆
                     </button>
-                    <button onclick="showAllOrders()" id="btn-show-all-orders" class="bg-indigo-600 text-white hover:bg-indigo-700 text-xs px-3 py-2.5 rounded-lg font-bold shadow">
-                        📋 顯示全部 (Ctrl+F 全搜)
-                    </button>
-                    <button onclick="selectAllFilteredOrders()" class="bg-slate-200 text-slate-800 hover:bg-slate-300 text-xs px-3 py-2.5 rounded-lg font-bold border">
-                        ☑️ 全選目前顯示
-                    </button>
-                    <button onclick="batchClearSelectedOrders()" class="bg-emerald-600 text-white hover:bg-emerald-700 text-xs px-3 py-2.5 rounded-lg font-bold shadow">
-                        ✅ 批次沖帳
-                    </button>
-                    <button onclick="printSelectedVouchers()" class="bg-gray-800 text-white hover:bg-gray-900 text-xs px-4 py-2.5 rounded-lg font-bold shadow-md flex items-center gap-1">
-                        🖨️ 批次列印勾選單據 (自動雙聯)
+                    <button onclick="showAllOrders()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold px-4 py-2 rounded-lg border">
+                        📋 顯示全部單據
                     </button>
                 </div>
             </div>
 
-            <div class="bg-gray-50 p-4 rounded-lg border mb-4 flex flex-wrap gap-3 items-center">
-                <span class="font-bold text-gray-700 w-full md:w-auto">🔍 篩選條件：</span>
-                <div class="flex items-center space-x-1.5">
-                    <label class="text-xs font-bold text-orange-800">請款歸屬月</label>
-                    <select id="orderFilterBillingMonth" class="border border-orange-300 rounded p-1.5 text-sm bg-orange-50 font-bold text-orange-900 min-w-[125px]" onchange="resetOrderLimitAndRender()">
-                        <option value="all">全部月份</option>
-                    </select>
-                </div>
-                <div class="flex items-center space-x-1.5">
-                    <label class="text-xs font-bold text-gray-600">品名/關鍵字</label>
-                    <input type="text" id="orderFilterKeyword" placeholder="輸入品名或發票號..." class="border rounded p-1.5 text-sm bg-white w-40" oninput="resetOrderLimitAndRender()">
-                </div>
-                <div class="flex items-center space-x-1.5">
-                    <label class="text-xs font-bold text-gray-600">發票起日</label>
-                    <input type="date" id="orderFilterStart" class="border rounded p-1.5 text-sm" onchange="resetOrderLimitAndRender()">
-                </div>
-                <div class="flex items-center space-x-1.5">
-                    <label class="text-xs font-bold text-gray-600">發票迄日</label>
-                    <input type="date" id="orderFilterEnd" class="border rounded p-1.5 text-sm" onchange="resetOrderLimitAndRender()">
-                </div>
-                <div class="flex items-center space-x-1.5">
-                    <label class="text-xs font-bold text-gray-600">分店名稱</label>
-                    <select id="orderFilterStore" class="border rounded p-1.5 text-sm bg-white min-w-[140px]" onchange="resetOrderLimitAndRender()">
-                        <option value="all">顯示全部分店</option>
-                    </select>
+            <!-- 子區塊 B（第二）：打包沖帳總覽 -->
+            <div id="orders-sub-bundle" class="hidden space-y-4">
+                <div class="bg-orange-50/60 border border-orange-200 rounded-lg p-3.5 text-xs text-orange-900 flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+                    <span>💡 系統自動將所有<strong>「已請款但尚未沖帳」</strong>的發票，依<strong>「分店名稱 ＋ 請款歸屬月」</strong>打包成卡片。收到銀行匯款後可直接點「整包沖帳」。</span>
+                    <button onclick="switchOrdersSubTab('detail')" class="text-orange-800 underline font-bold whitespace-nowrap">← 回到單筆發票明細</button>
                 </div>
 
-                <div class="flex items-center space-x-1.5">
-                    <label class="text-xs font-bold text-gray-600">交發票</label>
-                    <select id="orderFilterPrinted" class="border rounded p-1.5 text-sm bg-white" onchange="resetOrderLimitAndRender()">
-                        <option value="all">全部</option>
-                        <option value="printed">🖨️ 已交發票</option>
-                        <option value="unprinted">未交發票</option>
-                    </select>
-                </div>
-                <div class="flex items-center space-x-1.5">
-                    <label class="text-xs font-bold text-gray-600">請款</label>
-                    <select id="orderFilterBilled" class="border rounded p-1.5 text-sm bg-white" onchange="resetOrderLimitAndRender()">
-                        <option value="all">全部</option>
-                        <option value="billed">📄 已結算請款</option>
-                        <option value="unbilled">未請款</option>
-                    </select>
-                </div>
-                <div class="flex items-center space-x-1.5">
-                    <label class="text-xs font-bold text-gray-600">沖帳</label>
-                    <select id="orderFilterCleared" class="border rounded p-1.5 text-sm bg-white" onchange="resetOrderLimitAndRender()">
-                        <option value="all">全部</option>
-                        <option value="uncleared">⏳ 未沖帳</option>
-                        <option value="cleared">✅ 已沖帳</option>
-                    </select>
-                </div>
-
-                <button onclick="clearOrderFilters()" class="bg-gray-200 text-gray-700 hover:bg-gray-300 text-xs px-3 py-1.5 rounded font-bold border border-gray-400 shadow-sm">清除篩選</button>
-            </div>
-
-            <div id="orderList" class="space-y-4"></div>
-
-            <div id="orderLoadMoreBar" class="mt-5 flex justify-center gap-3 hidden">
-                <button onclick="loadMoreOrders(50)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow">
-                    ⬇️ 載入更多 50 筆
-                </button>
-                <button onclick="showAllOrders()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold px-4 py-2 rounded-lg border">
-                    📋 顯示全部單據
-                </button>
+                <div id="bundleCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
         </div>
 
@@ -638,6 +665,43 @@
     <div id="voucherPrintArea" class="hidden"></div>
     <div id="globalStatementPrint" class="hidden"></div>
 
+    <!-- 📦 整包沖帳確認 Modal -->
+    <div id="bundleClearModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50 p-4 no-print">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 relative">
+            <button onclick="closeBundleClearModal()" class="absolute top-4 right-4 text-gray-400 text-xl font-bold">✕</button>
+            <h2 class="text-lg font-bold mb-1 text-gray-800">✅ 整包沖帳確認</h2>
+            <p id="bundleModalTitle" class="text-sm font-bold text-orange-700 mb-3 border-b pb-2"></p>
+
+            <div class="overflow-x-auto max-h-56 overflow-y-auto border rounded mb-4">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-700">
+                            <th class="p-2 border-b">發票日期</th>
+                            <th class="p-2 border-b">發票號碼</th>
+                            <th class="p-2 border-b text-right">含稅金額</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bundleModalItemsBody"></tbody>
+                </table>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 mb-4 flex justify-between items-center">
+                <span class="text-xs font-bold text-emerald-900">本包應收含稅總計：</span>
+                <span id="bundleModalTotal" class="text-xl font-extrabold text-emerald-700">NT$ 0</span>
+            </div>
+
+            <div class="mb-5">
+                <label class="block text-xs font-bold text-gray-700 mb-1">實際入帳日期（銀行入帳日）：</label>
+                <input type="date" id="bundleClearDate" class="w-full border rounded p-2 text-sm font-bold">
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button onclick="closeBundleClearModal()" class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-300">取消</button>
+                <button onclick="confirmBundleClear()" class="bg-emerald-600 text-white px-5 py-2 rounded-lg text-sm font-bold hover:bg-emerald-700 shadow">✅ 確認整包沖帳</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 📜 商品歷史價格區間 Modal -->
     <div id="costHistoryModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50 p-4 no-print">
         <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 relative">
@@ -685,11 +749,27 @@
         <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full p-6 relative max-h-[95vh] overflow-y-auto">
             <button onclick="closeStatementModal()" class="absolute top-4 right-4 text-gray-400 text-2xl font-bold">✕</button>
             <h2 class="text-xl font-bold mb-4 border-b pb-2">自訂關帳對帳區間與明細預覽</h2>
-            <div class="bg-gray-50 p-4 rounded-lg border mb-6 flex gap-4">
+            <div class="bg-gray-50 p-4 rounded-lg border mb-4 flex flex-wrap gap-4 items-center">
                 <div class="flex items-center space-x-2"><label class="text-sm font-bold">起始日期：</label><input type="date" id="startDate" class="border rounded p-1.5 text-sm" onchange="generateStatementData()"></div>
                 <div class="flex items-center space-x-2"><label class="text-sm font-bold">結束日期：</label><input type="date" id="endDate" class="border rounded p-1.5 text-sm" onchange="generateStatementData()"></div>
                 <button onclick="generateStatementData()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm font-bold">重新計算</button>
             </div>
+
+            <!-- ⚠️ 重複請款硬防呆警告條 -->
+            <div id="statementDupWarning" class="hidden bg-red-50 border-2 border-red-400 rounded-lg p-4 mb-4 space-y-2.5">
+                <div class="flex items-start gap-2">
+                    <span class="text-xl leading-none">⚠️</span>
+                    <div class="text-xs text-red-900">
+                        <p class="font-extrabold text-sm">偵測到重複請款！列印功能已鎖定</p>
+                        <p id="statementDupWarningText" class="mt-0.5"></p>
+                    </div>
+                </div>
+                <label class="flex items-center gap-2 bg-white border border-red-300 rounded px-3 py-2 cursor-pointer select-none">
+                    <input type="checkbox" id="unlockDupPrintCheck" class="w-4 h-4 accent-red-600" onchange="updateStatementPrintButton()">
+                    <span class="text-xs font-bold text-red-800">我確認這是客戶漏請款，解鎖列印並將重疊單據改歸入新月份</span>
+                </label>
+            </div>
+
             <div id="statementPrintArea" class="bg-[#ffffd9] p-6 rounded border text-gray-900 font-sans shadow-inner">
                 <div class="flex justify-between items-start mb-4 text-xs">
                     <div><p>客戶簡稱：<span id="stShortName" class="font-bold"></span></p><p>客戶名稱：<span id="stStoreName" class="font-bold"></span></p><p>對帳日期：<span id="stDate"></span></p></div>
@@ -716,7 +796,7 @@
             </div>
             <div class="mt-6 flex justify-end space-x-3 border-t pt-4">
                 <button onclick="closeStatementModal()" class="bg-gray-300 px-5 py-2 rounded-lg font-bold">關閉</button>
-                <button onclick="printStatement()" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold shadow">🖨️ 列印</button>
+                <button id="btnPrintStatement" onclick="printStatement()" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold shadow">🖨️ 列印</button>
             </div>
         </div>
     </div>
@@ -789,11 +869,11 @@
         let barChartInstance = null;
         let currentStatementStore = '';
         let currentHistoryProduct = '';
+        let currentStatementHasDuplicates = false;
+        let activeBundleInvNums = [];
 
-        // 單據列表預設顯示最近 50 筆，明細永遠展開（支援 Ctrl+F）
         let orderDisplayLimit = 50;
 
-        // 銀行水位與股東出資/分紅狀態
         let anchorDate = localStorage.getItem('cf_anchor_date_v11') || todayStrGlobal;
         let anchorBank = parseFloat(localStorage.getItem('cf_anchor_bank_v11')) || 0;
         let reserveAmount = parseFloat(localStorage.getItem('cf_reserve_v1')) || 0;
@@ -820,6 +900,8 @@
             renderProductTable();
             updateCashflowSystem();
             loadPOSReports();
+            renderBundleCards();
+            switchOrdersSubTab('detail');
         };
 
         function initDefaultData() {
@@ -971,11 +1053,203 @@
             document.getElementById(`tab-${tab}`).classList.remove('hidden');
             document.getElementById(`btn-${tab}`).className = 'bg-blue-600 text-white px-4 py-2.5 rounded-lg font-semibold shadow';
             if (tab === 'cashflow') updateCashflowSystem();
-            if (tab === 'report' || tab === 'orders') loadPOSReports();
+            if (tab === 'report' || tab === 'orders') {
+                loadPOSReports();
+                renderBundleCards();
+                if (tab === 'orders') switchOrdersSubTab('detail');
+            }
             if (tab === 'product') {
                 document.getElementById('pEffectiveDate').value = todayStrGlobal;
                 renderProductTable();
             }
+        }
+
+        // ================= 發票單據管理：子分頁切換與打包沖帳 =================
+        function switchOrdersSubTab(sub) {
+            const bundleDiv = document.getElementById('orders-sub-bundle');
+            const detailDiv = document.getElementById('orders-sub-detail');
+            const bundleBtn = document.getElementById('subbtn-bundle');
+            const detailBtn = document.getElementById('subbtn-detail');
+
+            if (sub === 'bundle') {
+                bundleDiv.classList.remove('hidden');
+                detailDiv.classList.add('hidden');
+                bundleBtn.className = 'bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow';
+                detailBtn.className = 'bg-gray-200 text-gray-700 hover:bg-gray-300 px-4 py-2 rounded-lg text-sm font-bold';
+                renderBundleCards();
+            } else {
+                bundleDiv.classList.add('hidden');
+                detailDiv.classList.remove('hidden');
+                bundleBtn.className = 'bg-gray-200 text-gray-700 hover:bg-gray-300 px-4 py-2 rounded-lg text-sm font-bold';
+                detailBtn.className = 'bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow';
+                renderOrderList();
+            }
+        }
+
+        function renderBundleCards() {
+            const orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            const container = document.getElementById('bundleCardsContainer');
+            const globalSummary = document.getElementById('bundleGlobalSummary');
+            if (!container) return;
+
+            const bundleMap = {};
+            let totalUnpaidCount = 0;
+            let totalUnpaidSum = 0;
+
+            orders.forEach(o => {
+                if (o.isBilled && !o.isCleared) {
+                    const monthKey = o.billingMonth && o.billingMonth.trim() ? o.billingMonth.trim() : 'unassigned';
+                    const key = `${o.storeName}__${monthKey}`;
+                    if (!bundleMap[key]) {
+                        bundleMap[key] = {
+                            key,
+                            storeName: o.storeName,
+                            billingMonth: monthKey,
+                            orders: [],
+                            subTotalNoTax: 0,
+                            taxAmount: 0,
+                            totalAmount: 0,
+                            minDate: o.saleDate,
+                            maxDate: o.saleDate
+                        };
+                    }
+                    const b = bundleMap[key];
+                    b.orders.push(o);
+                    b.subTotalNoTax += (o.subTotalNoTax || 0);
+                    b.taxAmount += (o.taxAmount || 0);
+                    b.totalAmount += (o.totalAmount || 0);
+                    if (o.saleDate < b.minDate) b.minDate = o.saleDate;
+                    if (o.saleDate > b.maxDate) b.maxDate = o.saleDate;
+
+                    totalUnpaidCount++;
+                    totalUnpaidSum += (o.totalAmount || 0);
+                }
+            });
+
+            const bundles = Object.values(bundleMap).sort((a, b) => {
+                if (a.billingMonth !== b.billingMonth) {
+                    if (a.billingMonth === 'unassigned') return 1;
+                    if (b.billingMonth === 'unassigned') return -1;
+                    return b.billingMonth.localeCompare(a.billingMonth);
+                }
+                return a.storeName.localeCompare(b.storeName);
+            });
+
+            if (globalSummary) {
+                globalSummary.innerText = `📌 待沖帳打包：${bundles.length} 包（共 ${totalUnpaidCount} 筆，合計 NT$ ${Math.round(totalUnpaidSum).toLocaleString()}）`;
+            }
+
+            if (bundles.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-gray-50 border border-dashed border-gray-300 rounded-xl p-8 text-center text-gray-500">
+                        <p class="text-base font-bold text-gray-600">🎉 目前沒有「已請款未沖帳」的打包帳款</p>
+                        <p class="text-xs mt-1">請至「收支狀況預測」產生並標記對帳單請款，或在「單筆發票明細」標記已請款。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = bundles.map(b => {
+                const monthLabel = b.billingMonth === 'unassigned' ? '未標月份' : b.billingMonth;
+                const safeStore = b.storeName.replace(/'/g, "\\'");
+                return `
+                    <div class="bg-white border-2 border-orange-200 hover:border-orange-400 rounded-xl p-4 shadow-sm flex flex-col justify-between space-y-3 transition">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <h4 class="font-extrabold text-gray-800 text-base leading-snug">${b.storeName}</h4>
+                                <span class="bg-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap">${monthLabel}</span>
+                            </div>
+                            <p class="text-xs text-gray-500">發票區間：${b.minDate} ~ ${b.maxDate}</p>
+                            <p class="text-xs text-gray-600 mt-1">包含發票：<strong class="text-blue-700">${b.orders.length}</strong> 張</p>
+                        </div>
+
+                        <div class="bg-orange-50 rounded-lg p-3 border border-orange-100">
+                            <p class="text-[11px] font-bold text-orange-800">應收含稅總額</p>
+                            <p class="text-2xl font-extrabold text-orange-700">NT$ ${Math.round(b.totalAmount).toLocaleString()}</p>
+                            <p class="text-[11px] text-gray-500 mt-0.5">未稅 $${Math.round(b.subTotalNoTax).toLocaleString()} ＋ 稅 $${Math.round(b.taxAmount).toLocaleString()}</p>
+                        </div>
+
+                        <div class="flex gap-2 pt-1">
+                            <button onclick="viewBundleDetails('${safeStore}', '${b.billingMonth}')" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold py-2 rounded-lg border">
+                                📋 查看明細
+                            </button>
+                            <button onclick="openBundleClearModal('${safeStore}', '${b.billingMonth}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-lg shadow">
+                                ✅ 整包沖帳
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function viewBundleDetails(storeName, billingMonth) {
+            switchOrdersSubTab('detail');
+            document.getElementById('orderFilterStore').value = storeName;
+            document.getElementById('orderFilterBillingMonth').value = billingMonth;
+            document.getElementById('orderFilterBilled').value = 'billed';
+            document.getElementById('orderFilterCleared').value = 'uncleared';
+            orderDisplayLimit = Infinity;
+            renderOrderList();
+        }
+
+        function openBundleClearModal(storeName, billingMonth) {
+            const orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            const matched = orders.filter(o => {
+                if (!o.isBilled || o.isCleared || o.storeName !== storeName) return false;
+                const m = o.billingMonth && o.billingMonth.trim() ? o.billingMonth.trim() : 'unassigned';
+                return m === billingMonth;
+            });
+
+            if (matched.length === 0) return alert('找不到此打包內的未沖帳發票！');
+
+            activeBundleInvNums = matched.map(o => o.invoiceNumber);
+            const monthLabel = billingMonth === 'unassigned' ? '未標月份' : billingMonth;
+            document.getElementById('bundleModalTitle').innerText = `${storeName} ｜ 請款歸屬月：${monthLabel}（共 ${matched.length} 張）`;
+
+            const total = matched.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+            document.getElementById('bundleModalTotal').innerText = `NT$ ${Math.round(total).toLocaleString()}`;
+            document.getElementById('bundleClearDate').value = todayStrGlobal;
+
+            const tb = document.getElementById('bundleModalItemsBody');
+            tb.innerHTML = matched
+                .sort((a, b) => a.saleDate.localeCompare(b.saleDate))
+                .map(o => `
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="p-2">${o.saleDate}</td>
+                        <td class="p-2 font-bold text-blue-800">${o.invoiceNumber}</td>
+                        <td class="p-2 text-right font-semibold">NT$ ${Math.round(o.totalAmount || 0).toLocaleString()}</td>
+                    </tr>
+                `).join('');
+
+            document.getElementById('bundleClearModal').classList.remove('hidden');
+        }
+
+        function closeBundleClearModal() {
+            document.getElementById('bundleClearModal').classList.add('hidden');
+            activeBundleInvNums = [];
+        }
+
+        function confirmBundleClear() {
+            const actualDate = document.getElementById('bundleClearDate').value;
+            if (!actualDate) return alert('請選擇實際入帳日期！');
+            if (activeBundleInvNums.length === 0) return;
+
+            let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            let count = 0;
+            orders.forEach(o => {
+                if (activeBundleInvNums.includes(o.invoiceNumber)) {
+                    o.isCleared = true;
+                    o.clearedDate = actualDate;
+                    count++;
+                }
+            });
+
+            localStorage.setItem('pos_orders', JSON.stringify(orders));
+            closeBundleClearModal();
+            updateCashflowSystem();
+            loadPOSReports();
+            renderBundleCards();
+            alert(`✅ 已完成整包沖帳，共 ${count} 張發票（入帳日：${actualDate}）！`);
         }
 
         // ================= 貨款、銀行入帳與股東分紅 =================
@@ -1021,7 +1295,6 @@
                 }
             });
 
-            // 銀行餘額直接以「銀行確認餘額」為起點，扣掉基準日後新登記的分紅與貨款出帳
             let payoutNetAfterAnchor = 0;
             payoutLogs.forEach(log => {
                 if (log.date >= anchorDate) {
@@ -1031,7 +1304,6 @@
 
             const currentBankBalance = anchorBank - payoutNetAfterAnchor;
 
-            // 預計入帳與下期貨款試算
             const forecastOut = parseFloat(document.getElementById('forecastOutAmount')?.value) || 0;
             const totalAvailable = currentBankBalance + forecastInAmount;
             const netAfterPay = totalAvailable - forecastOut;
@@ -1487,6 +1759,7 @@
                     localStorage.setItem('pos_orders', JSON.stringify(orders));
                     renderProductTable();
                     updateCashflowSystem();
+                    renderBundleCards();
 
                     if (newProductsAdded.length > 0) {
                         alert(`成功轉入 ${importCount} 張發票！\n\n⚠️ 發現 ${newProductsAdded.length} 項全新或「未填成本」的商品。\n請記得補填未稅進價成本與生效日期！`);
@@ -1519,6 +1792,7 @@
             localStorage.setItem('pos_orders', JSON.stringify(orders));
             updateCashflowSystem();
             loadPOSReports();
+            renderBundleCards();
             alert('🗑️ 刪除成功！');
         }
 
@@ -1592,6 +1866,7 @@
             localStorage.setItem('pos_orders', JSON.stringify(orders));
             updateCashflowSystem();
             loadPOSReports();
+            renderBundleCards();
         }
 
         function selectAllFilteredOrders() {
@@ -1622,6 +1897,7 @@
             localStorage.setItem('pos_orders', JSON.stringify(orders));
             updateCashflowSystem();
             loadPOSReports();
+            renderBundleCards();
             alert(`✅ 已批次沖帳 ${count} 張發票（入帳日：${actualDate.trim()}）！`);
         }
 
@@ -1726,110 +2002,142 @@
             closeEditInvoiceModal();
             updateCashflowSystem();
             loadPOSReports();
+            renderBundleCards();
             alert('✅ 儲存成功！已依據出貨日重新核算區間成本與毛利。');
         }
 
+        // ✅ 已修正：品項超過 7 項自動分聯列印，保留雙聯排版、續下頁提示與勾選去重
         function printSelectedVouchers() {
-            const selectedCheckboxes = document.querySelectorAll('.order-checkbox:checked');
+            const selectedCheckboxes = Array.from(document.querySelectorAll('.order-checkbox:checked'));
             if (selectedCheckboxes.length === 0) return alert('請先勾選要列印的發票！');
 
-            let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
-            let products = JSON.parse(localStorage.getItem('pos_products')) || [];
-            let customers = JSON.parse(localStorage.getItem('pos_customers')) || [];
+            const orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
+            const products = JSON.parse(localStorage.getItem('pos_products')) || [];
+            const customers = JSON.parse(localStorage.getItem('pos_customers')) || [];
 
-            let receiptsHTML = [];
+            const ROWS_PER_RECEIPT = 7;
+            const selectedInvNums = [...new Set(selectedCheckboxes.map(cb => cb.value))];
+            const receiptsHTML = [];
 
-            selectedCheckboxes.forEach(cb => {
-                let invNum = cb.value;
-                let order = orders.find(o => o.invoiceNumber === invNum);
+            selectedInvNums.forEach(invNum => {
+                const order = orders.find(o => o.invoiceNumber === invNum);
                 if (!order) return;
 
-                let cust = customers.find(c => c.name === order.storeName) || { code: '', phone: '', address: '' };
+                const cust = customers.find(c => c.name === order.storeName) || { code: '', phone: '', address: '' };
+                const items = Array.isArray(order.items) ? order.items : [];
+                const totalChunks = Math.max(1, Math.ceil(items.length / ROWS_PER_RECEIPT));
 
-                let trs = '';
-                for (let i = 0; i < 7; i++) {
-                    if (order.items[i]) {
-                        let it = order.items[i];
-                        let prod = products.find(p => p.name === it.name) || { code: '' };
-                        let displayPrice = it.price ? it.price.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : (it.subtotal / it.qty).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-                        trs += `<tr>
-                            <td class="text-center">${i + 1}</td>
-                            <td>${prod.code || ''}</td>
-                            <td>${it.name}</td>
-                            <td class="text-center">${it.qty.toLocaleString()}</td>
-                            <td class="text-center">${it.unit}</td>
-                            <td class="text-right">${displayPrice}</td>
-                            <td class="text-right">${Math.round(it.subtotal).toLocaleString()}</td>
-                            <td></td>
-                        </tr>`;
-                    } else {
-                        trs += `<tr><td class="text-center text-white select-none">.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+                for (let chunkIdx = 0; chunkIdx < totalChunks; chunkIdx++) {
+                    const startIdx = chunkIdx * ROWS_PER_RECEIPT;
+                    const chunkItems = items.slice(startIdx, startIdx + ROWS_PER_RECEIPT);
+                    const isLastChunk = chunkIdx === totalChunks - 1;
+                    const pageLabel = totalChunks > 1 ? ` (${chunkIdx + 1}/${totalChunks})` : '';
+
+                    let trs = '';
+                    for (let i = 0; i < ROWS_PER_RECEIPT; i++) {
+                        const itemIdx = startIdx + i;
+                        if (chunkItems[i]) {
+                            const it = chunkItems[i];
+                            const prod = products.find(p => p.name === it.name) || { code: '' };
+                            const rawPrice = it.price ?? (it.qty ? it.subtotal / it.qty : 0);
+                            const displayPrice = rawPrice.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+                            trs += `<tr>
+                                <td class="text-center">${itemIdx + 1}</td>
+                                <td>${prod.code || ''}</td>
+                                <td>${it.name}</td>
+                                <td class="text-center">${(it.qty || 0).toLocaleString()}</td>
+                                <td class="text-center">${it.unit || ''}</td>
+                                <td class="text-right">${displayPrice}</td>
+                                <td class="text-right">${Math.round(it.subtotal || 0).toLocaleString()}</td>
+                                <td></td>
+                            </tr>`;
+                        } else {
+                            trs += `<tr><td class="text-center text-white select-none">.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+                        }
                     }
-                }
 
-                let singleReceiptHTML = `
-                    <table class="print-table">
-                        <colgroup>
-                            <col style="width: 5%;">
-                            <col style="width: 15%;">
-                            <col style="width: 32%;">
-                            <col style="width: 8%;">
-                            <col style="width: 8%;">
-                            <col style="width: 10%;">
-                            <col style="width: 10%;">
-                            <col style="width: 12%;">
-                        </colgroup>
-                        <tr>
-                            <td colspan="4" class="print-table-title border-right-none" style="border-right: none;">DJ</td>
-                            <td colspan="4" style="border-left: none;">
-                                <div class="print-table-sub font-bold">銷貨憑單</div>
-                                <div class="text-right">訂單日期：<span class="font-bold">${order.saleDate.replace(/-/g, '/')}</span></div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="4"><span class="label-text">客戶名稱：</span><span class="val-text">${cust.code ? cust.code + ' ' : ''}${order.storeName}</span></td>
-                            <td colspan="4" class="text-right"><span class="label-text pr-2">出貨號：</span><span class="val-text inline-block text-left w-32">${order.invoiceNumber}</span></td>
-                        </tr>
-                        <tr>
-                            <td colspan="4"><span class="label-text">連絡電話：</span><span class="val-text">${cust.phone || ''}</span></td>
-                            <td colspan="4" class="text-right"><span class="label-text pr-2">公司訂編：</span><span class="val-text inline-block text-left w-32"></span></td>
-                        </tr>
-                        <tr>
-                            <td colspan="4"><span class="label-text">送貨地址：</span><span class="val-text">${cust.address || ''}</span></td>
-                            <td colspan="4" class="text-right"><span class="label-text pr-2">交貨時間：</span><span class="val-text inline-block text-left w-32">${(order.deliveryDate || order.saleDate).replace(/-/g, '/')}</span></td>
-                        </tr>
-                        <tr class="bg-gray-50 text-center font-bold">
-                            <td>項次</td><td>產品編號</td><td>品名規格</td><td>數量</td><td>單位</td><td>單價</td><td>金額</td><td>備註</td>
-                        </tr>
-                        ${trs}
+                    const summaryRows = isLastChunk ? `
                         <tr>
                             <td colspan="4" rowspan="3" style="vertical-align: top; border-right: none;">備註：</td>
                             <td colspan="2" class="text-center font-bold" style="border-left: none;">合  計 <span class="text-xs font-normal">NT</span></td>
-                            <td colspan="2" class="text-right font-bold">${Math.round(order.subTotalNoTax).toLocaleString()}</td>
+                            <td colspan="2" class="text-right font-bold">${Math.round(order.subTotalNoTax || 0).toLocaleString()}</td>
                         </tr>
                         <tr>
                             <td colspan="2" class="text-center font-bold" style="border-left: none;">稅  金 <span class="text-xs font-normal">NT</span></td>
-                            <td colspan="2" class="text-right font-bold">${Math.round(order.taxAmount).toLocaleString()}</td>
+                            <td colspan="2" class="text-right font-bold">${Math.round(order.taxAmount || 0).toLocaleString()}</td>
                         </tr>
                         <tr>
                             <td colspan="2" class="text-center font-bold" style="border-left: none;">應付金額 <span class="text-xs font-normal">NT</span></td>
-                            <td colspan="2" class="text-right font-bold text-lg">${Math.round(order.totalAmount).toLocaleString()}</td>
+                            <td colspan="2" class="text-right font-bold text-lg">${Math.round(order.totalAmount || 0).toLocaleString()}</td>
                         </tr>
-                        <tr style="height: 40px; vertical-align: top;">
-                            <td colspan="2" style="border-right:none;">製單：</td>
-                            <td colspan="2" style="border-left:none; border-right:none;">經辦：</td>
-                            <td colspan="4" style="border-left:none;">客戶簽收：</td>
+                    ` : `
+                        <tr>
+                            <td colspan="4" rowspan="3" style="vertical-align: top; border-right: none;">備註：續下頁${pageLabel}</td>
+                            <td colspan="2" class="text-center font-bold" style="border-left: none;">合  計 <span class="text-xs font-normal">NT</span></td>
+                            <td colspan="2" class="text-right text-gray-500">續下頁</td>
                         </tr>
-                    </table>
-                `;
-                receiptsHTML.push(singleReceiptHTML);
+                        <tr>
+                            <td colspan="2" class="text-center font-bold" style="border-left: none;">稅  金 <span class="text-xs font-normal">NT</span></td>
+                            <td colspan="2" class="text-right text-gray-500">續下頁</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="text-center font-bold" style="border-left: none;">應付金額 <span class="text-xs font-normal">NT</span></td>
+                            <td colspan="2" class="text-right text-gray-500">續下頁</td>
+                        </tr>
+                    `;
+
+                    const singleReceiptHTML = `
+                        <table class="print-table">
+                            <colgroup>
+                                <col style="width: 5%;">
+                                <col style="width: 15%;">
+                                <col style="width: 32%;">
+                                <col style="width: 8%;">
+                                <col style="width: 8%;">
+                                <col style="width: 10%;">
+                                <col style="width: 10%;">
+                                <col style="width: 12%;">
+                            </colgroup>
+                            <tr>
+                                <td colspan="4" class="print-table-title border-right-none" style="border-right: none;">DJ</td>
+                                <td colspan="4" style="border-left: none;">
+                                    <div class="print-table-sub font-bold">銷貨憑單${pageLabel}</div>
+                                    <div class="text-right">訂單日期：<span class="font-bold">${(order.saleDate || '').replace(/-/g, '/')}</span></div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="4"><span class="label-text">客戶名稱：</span><span class="val-text">${cust.code ? cust.code + ' ' : ''}${order.storeName}</span></td>
+                                <td colspan="4" class="text-right"><span class="label-text pr-2">出貨號：</span><span class="val-text inline-block text-left w-32">${order.invoiceNumber}</span></td>
+                            </tr>
+                            <tr>
+                                <td colspan="4"><span class="label-text">連絡電話：</span><span class="val-text">${cust.phone || ''}</span></td>
+                                <td colspan="4" class="text-right"><span class="label-text pr-2">公司訂編：</span><span class="val-text inline-block text-left w-32"></span></td>
+                            </tr>
+                            <tr>
+                                <td colspan="4"><span class="label-text">送貨地址：</span><span class="val-text">${cust.address || ''}</span></td>
+                                <td colspan="4" class="text-right"><span class="label-text pr-2">交貨時間：</span><span class="val-text inline-block text-left w-32">${(order.deliveryDate || order.saleDate || '').replace(/-/g, '/')}</span></td>
+                            </tr>
+                            <tr class="bg-gray-50 text-center font-bold">
+                                <td>項次</td><td>產品編號</td><td>品名規格</td><td>數量</td><td>單位</td><td>單價</td><td>金額</td><td>備註</td>
+                            </tr>
+                            ${trs}
+                            ${summaryRows}
+                            <tr style="height: 36px; vertical-align: top;">
+                                <td colspan="2" style="border-right:none;">製單：</td>
+                                <td colspan="2" style="border-left:none; border-right:none;">經辦：</td>
+                                <td colspan="4" style="border-left:none;">客戶簽收：</td>
+                            </tr>
+                        </table>
+                    `;
+                    receiptsHTML.push(singleReceiptHTML);
+                }
             });
 
             let pagesHTML = '';
             for (let i = 0; i < receiptsHTML.length; i += 2) {
-                let topReceipt = receiptsHTML[i];
-                let bottomReceipt = receiptsHTML[i + 1] ? receiptsHTML[i + 1] : '';
-                let divider = bottomReceipt ? '<div class="print-receipt-top"></div>' : '';
+                const topReceipt = receiptsHTML[i];
+                const bottomReceipt = receiptsHTML[i + 1] || '';
+                const divider = bottomReceipt ? '<div class="print-receipt-top"></div>' : '';
 
                 pagesHTML += `
                     <div class="print-page">
@@ -1840,7 +2148,7 @@
                 `;
             }
 
-            let printArea = document.getElementById('voucherPrintArea');
+            const printArea = document.getElementById('voucherPrintArea');
             printArea.innerHTML = pagesHTML;
             printArea.classList.remove('hidden');
 
@@ -1855,8 +2163,8 @@
                 setTimeout(() => {
                     if (confirm("請問發票是否已經成功印出？\n\n點「確定」：自動將勾選單據標記為【🖨️ 已交發票】\n點「取消」：維持原狀態")) {
                         let printedAny = false;
-                        selectedCheckboxes.forEach(cb => {
-                            let order = orders.find(o => o.invoiceNumber === cb.value);
+                        selectedInvNums.forEach(invNum => {
+                            const order = orders.find(o => o.invoiceNumber === invNum);
                             if (order && !order.isPrinted) {
                                 order.isPrinted = true;
                                 printedAny = true;
@@ -2001,7 +2309,6 @@
             const filterBilled = document.getElementById('orderFilterBilled').value;
             const filterCleared = document.getElementById('orderFilterCleared').value;
 
-            // 更新請款歸屬月下拉選單
             const bmSelect = document.getElementById('orderFilterBillingMonth');
             if (bmSelect) {
                 const uniqueMonths = [...new Set(orders.map(o => o.billingMonth).filter(Boolean))].sort().reverse();
@@ -2070,7 +2377,6 @@
                 return passBillingMonth && passStart && passEnd && passStore && passPrinted && passBilled && passCleared && passKeyword;
             });
 
-            // 計算目前篩選結果中「已請款未入帳」的筆數與金額
             let billedUnpaidCount = 0;
             let billedUnpaidTotal = 0;
             filteredOrders.forEach(o => {
@@ -2195,6 +2501,7 @@
             }
             localStorage.setItem('pos_orders', JSON.stringify(orders));
             renderOrderList();
+            renderBundleCards();
         }
 
         function clearOrderFilters() {
@@ -2282,7 +2589,10 @@
                     });
                     if (updated) {
                         localStorage.setItem('pos_orders', JSON.stringify(orders));
-                        if (!document.getElementById('tab-orders').classList.contains('hidden')) renderOrderList();
+                        if (!document.getElementById('tab-orders').classList.contains('hidden')) {
+                            renderOrderList();
+                            renderBundleCards();
+                        }
                         alert(`✅ 已成功將該區間的單據標記為「已結算請款 (${monthVal})」！`);
                     }
                 }
@@ -2392,6 +2702,7 @@
                     if (ordersUpdated) {
                         localStorage.setItem('pos_orders', JSON.stringify(orders));
                         loadPOSReports();
+                        renderBundleCards();
                     }
                 }
 
@@ -2611,6 +2922,7 @@
             reader.readAsText(file);
         }
 
+        // ================= 對帳單預覽與重複請款硬防呆 =================
         function openStatementModal(storeName) {
             currentStatementStore = storeName;
             document.getElementById('startDate').value = document.getElementById('reportStartDate').value;
@@ -2621,6 +2933,23 @@
         function closeStatementModal() {
             document.getElementById('statementModal').classList.add('hidden');
         }
+
+        function updateStatementPrintButton() {
+            const btn = document.getElementById('btnPrintStatement');
+            const unlockCheck = document.getElementById('unlockDupPrintCheck');
+            if (!btn) return;
+
+            if (currentStatementHasDuplicates && (!unlockCheck || !unlockCheck.checked)) {
+                btn.disabled = true;
+                btn.className = 'bg-gray-300 text-gray-500 px-6 py-2 rounded-lg font-bold cursor-not-allowed';
+                btn.innerText = '🔒 已鎖定（偵測到重複請款）';
+            } else {
+                btn.disabled = false;
+                btn.className = 'bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-bold shadow';
+                btn.innerText = currentStatementHasDuplicates ? '🖨️ 強制解鎖並列印' : '🖨️ 列印';
+            }
+        }
+
         function generateStatementData() {
             const store = currentStatementStore;
             const orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
@@ -2634,11 +2963,32 @@
             const end = document.getElementById('endDate').value;
 
             let filtered = orders.filter(o => o.storeName === store && o.saleDate >= start && o.saleDate <= end);
+            let dupOrders = filtered.filter(o => o.isBilled);
+            currentStatementHasDuplicates = dupOrders.length > 0;
+
+            const warnBox = document.getElementById('statementDupWarning');
+            const warnText = document.getElementById('statementDupWarningText');
+            const unlockCheck = document.getElementById('unlockDupPrintCheck');
+            if (unlockCheck) unlockCheck.checked = false;
+
+            if (currentStatementHasDuplicates) {
+                const months = [...new Set(dupOrders.map(o => o.billingMonth || '未標月份'))].join('、');
+                const dupTotal = dupOrders.reduce((s, o) => s + (o.totalAmount || 0), 0);
+                warnText.innerText = `此區間共 ${filtered.length} 筆發票，其中 ${dupOrders.length} 筆已標記為【已請款】（原歸屬月：${months}），重疊金額 NT$ ${Math.round(dupTotal).toLocaleString()}。`;
+                warnBox.classList.remove('hidden');
+            } else {
+                warnBox.classList.add('hidden');
+            }
+
             let tb = document.getElementById('stItemTableBody');
             tb.innerHTML = '';
             let totalNoTax = 0, totalTax = 0, grandTotal = 0;
             filtered.forEach(o => {
-                tb.innerHTML += `<tr class="text-center hover:bg-gray-50"><td class="p-2 border border-gray-400">${o.saleDate}</td><td class="p-2 border border-gray-400">${o.invoiceNumber || '-'}</td><td class="p-2 border border-gray-400 text-right">NT$ ${(o.subTotalNoTax || 0).toFixed(2)}</td><td class="p-2 border border-gray-400 text-right">NT$ ${(o.taxAmount || 0)}</td><td class="p-2 border border-gray-400 text-right">NT$ ${(o.subTotalNoTax || 0).toFixed(2)}</td><td class="p-2 border border-gray-400 text-right font-bold">NT$ ${o.totalAmount.toLocaleString()}</td></tr>`;
+                const rowBg = o.isBilled ? 'bg-red-50' : 'hover:bg-gray-50';
+                const dupTag = o.isBilled
+                    ? `<span class="no-print ml-1 bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded font-bold">已請款 ${o.billingMonth || '未標月'}</span>`
+                    : '';
+                tb.innerHTML += `<tr class="text-center ${rowBg}"><td class="p-2 border border-gray-400">${o.saleDate}</td><td class="p-2 border border-gray-400">${o.invoiceNumber || '-'}${dupTag}</td><td class="p-2 border border-gray-400 text-right">NT$ ${(o.subTotalNoTax || 0).toFixed(2)}</td><td class="p-2 border border-gray-400 text-right">NT$ ${(o.taxAmount || 0)}</td><td class="p-2 border border-gray-400 text-right">NT$ ${(o.subTotalNoTax || 0).toFixed(2)}</td><td class="p-2 border border-gray-400 text-right font-bold">NT$ ${o.totalAmount.toLocaleString()}</td></tr>`;
                 totalNoTax += (o.subTotalNoTax || 0);
                 totalTax += (o.taxAmount || 0);
                 grandTotal += o.totalAmount;
@@ -2647,9 +2997,16 @@
             document.getElementById('stTotalTax').innerText = `NT$ ${totalTax}`;
             document.getElementById('stTotalTaxable').innerText = `NT$ ${totalNoTax.toFixed(2)}`;
             document.getElementById('stGrandTotal').innerText = `NT$ ${grandTotal.toLocaleString()}`;
+
+            updateStatementPrintButton();
         }
 
         function printStatement() {
+            const unlockCheck = document.getElementById('unlockDupPrintCheck');
+            if (currentStatementHasDuplicates && (!unlockCheck || !unlockCheck.checked)) {
+                return alert('偵測到重複請款！請先勾選「我確認這是客戶漏請款」才能解鎖列印。');
+            }
+
             let contents = document.getElementById('statementPrintArea').innerHTML;
             let printArea = document.getElementById('globalStatementPrint');
             printArea.innerHTML = contents;
@@ -2659,6 +3016,7 @@
             const store = currentStatementStore;
             const start = document.getElementById('startDate').value;
             const end = document.getElementById('endDate').value;
+            const wasForced = currentStatementHasDuplicates;
 
             setTimeout(() => {
                 window.print();
@@ -2667,27 +3025,34 @@
                 document.body.classList.remove('printing-statement');
 
                 setTimeout(() => {
-                    if (confirm(`請問對帳單是否列印成功？\n\n點「確定」：將自動把此對帳單區間內，【${store}】的所有發票標記為【📄 已結算請款】\n點「取消」：維持原狀態`)) {
+                    const confirmMsg = wasForced
+                        ? `請問補印的對帳單是否成功印出？\n\n點「確定」：將此區間內【${store}】的所有發票（包含原本已請款的）統一改歸入【新請款月份】\n點「取消」：維持原狀態`
+                        : `請問對帳單是否列印成功？\n\n點「確定」：將自動把此對帳單區間內，【${store}】的所有發票標記為【📄 已結算請款】\n點「取消」：維持原狀態`;
+
+                    if (confirm(confirmMsg)) {
                         const defaultMonth = (end || todayStrGlobal).slice(0, 7);
-                        const inputMonth = prompt(`請確認【${store}】這批請款的「歸屬月份」 (格式 YYYY-MM，例如 2026-11)：`, defaultMonth);
+                        const promptMsg = wasForced
+                            ? `請輸入【${store}】漏請款改歸入的「新月份」 (格式 YYYY-MM，例如 2027-01)：`
+                            : `請確認【${store}】這批請款的「歸屬月份」 (格式 YYYY-MM，例如 2026-11)：`;
+                        const inputMonth = prompt(promptMsg, defaultMonth);
                         if (inputMonth === null) return;
                         const monthVal = inputMonth.trim();
 
                         let orders = JSON.parse(localStorage.getItem('pos_orders')) || [];
-                        let updated = false;
+                        let updatedCount = 0;
                         orders.forEach(o => {
                             if (o.storeName === store && o.saleDate >= start && o.saleDate <= end) {
-                                if (!o.isBilled || o.billingMonth !== monthVal) {
-                                    o.isBilled = true;
-                                    o.billingMonth = monthVal;
-                                    updated = true;
-                                }
+                                o.isBilled = true;
+                                o.billingMonth = monthVal;
+                                updatedCount++;
                             }
                         });
-                        if (updated) {
+                        if (updatedCount > 0) {
                             localStorage.setItem('pos_orders', JSON.stringify(orders));
-                            if (!document.getElementById('tab-orders').classList.contains('hidden')) renderOrderList();
-                            alert(`✅ 已成功將 ${store} 在此區間的單據標記為「已結算請款 (${monthVal})」！`);
+                            generateStatementData();
+                            renderOrderList();
+                            renderBundleCards();
+                            alert(`✅ 已成功將 ${store} 共 ${updatedCount} 張單據統一標記為「已結算請款 (${monthVal})」！`);
                         }
                     }
                 }, 100);
